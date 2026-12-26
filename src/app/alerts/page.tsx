@@ -1,40 +1,67 @@
-
 'use client';
-import { Sidebar, SidebarInset } from '@/components/ui/sidebar';
-import { SidebarNav } from '@/components/dashboard/sidebar-nav';
-import { DashboardHeader } from '@/components/dashboard/header';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 
-export default function AlertsPage({ isTab }: { isTab?: boolean }) {
-  const content = (
-    <main className="p-4 sm:p-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Alerts</CardTitle>
-          <CardDescription>This is a placeholder for the alerts page. You can manage price alerts, news alerts, and other notifications here.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-center h-96 border-2 border-dashed rounded-lg">
-            <p className="text-muted-foreground">Alerts Management Content Goes Here</p>
-          </div>
-        </CardContent>
-      </Card>
-    </main>
-  );
+import { useId, useState } from 'react';
+import { Trash2 } from 'lucide-react';
+import { useAccount } from '@/components/account-provider';
+import { PageTitle } from '@/components/app-shell';
+import { StockSelect } from '@/components/stock-select';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { useQuotes } from '@/hooks/use-market';
+import { getStock } from '@/lib/stocks';
+import { marketTime, money } from '@/lib/utils';
 
-  if (isTab) {
-    return content;
-  }
+export default function AlertsPage() {
+  const id = useId();
+  const { account, ready, update } = useAccount();
+  const [ticker, setTicker] = useState('AAPL');
+  const [target, setTarget] = useState('');
+  const { quotes, loading } = useQuotes([ticker]);
+  const now = quotes[ticker]?.price;
+  const price = Number(target);
+  // The current price already decides which way it has to move.
+  const direction = now !== undefined && price < now ? 'below' : 'above';
+  const valid = now !== undefined && price > 0 && price !== now;
+
+  const add = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!valid) return;
+    update((a) => ({ ...a, alerts: [{ id: crypto.randomUUID(), ticker, direction, price, triggered: null }, ...a.alerts] }));
+    setTarget('');
+  };
 
   return (
     <>
-      <Sidebar>
-        <SidebarNav activeTab="alerts" setActiveTab={() => {}} />
-      </Sidebar>
-      <SidebarInset>
-        <DashboardHeader selectedTicker={''} onTickerSelect={() => {}} />
-        {content}
-      </SidebarInset>
+      <PageTitle title="Price alerts">Choose a price and StockWise tells you when a stock reaches it, as long as you have StockWise open in a tab.</PageTitle>
+      <Card>
+        <CardContent className="p-4 sm:p-6">
+          <form onSubmit={add} className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-start">
+            <StockSelect value={ticker} onChange={setTicker} />
+            <div className="space-y-2">
+              <Label htmlFor={id}>Tell me when it reaches</Label>
+              <Input id={id} type="number" inputMode="decimal" min="0.01" step="0.01" required value={target} onChange={(e) => setTarget(e.target.value)} placeholder="Price in dollars" />
+              <p className="text-xs text-muted-foreground">{now !== undefined ? `It is ${money(now)} now.` : loading ? 'Getting the price…' : 'The price isn’t available right now.'}</p>
+            </div>
+            <Button type="submit" disabled={!ready || !valid} className="sm:mt-[1.375rem]">Add alert</Button>
+          </form>
+        </CardContent>
+      </Card>
+      {ready && account.alerts.length === 0 && <p className="text-sm text-muted-foreground">You have no alerts yet.</p>}
+      <ul className="space-y-2">
+        {account.alerts.map((a) => (
+          <li key={a.id} className="flex items-center justify-between gap-3 rounded-lg border p-4 text-sm">
+            <div>
+              <p className="font-medium">{getStock(a.ticker)?.name} {a.direction} {money(a.price)}</p>
+              <p className="text-muted-foreground">{a.triggered ? `Reached: ${money(a.triggered.price)} on ${marketTime(a.triggered.at)}` : 'Waiting'}</p>
+            </div>
+            <Button variant="ghost" size="icon" aria-label={`Remove the ${a.ticker} alert at ${money(a.price)}`} onClick={() => update((acc) => ({ ...acc, alerts: acc.alerts.filter((x) => x.id !== a.id) }))}>
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </li>
+        ))}
+      </ul>
     </>
   );
 }

@@ -1,36 +1,26 @@
-
 import type { Metadata } from 'next';
 import './globals.css';
+import { AccountProvider } from '@/components/account-provider';
+import { AppShell } from '@/components/app-shell';
 import { Toaster } from '@/components/ui/toaster';
-import { cn } from '@/lib/utils';
-import { TooltipProvider } from '@/components/ui/tooltip';
-import { SidebarProvider } from '@/components/ui/sidebar';
-
 
 export const metadata: Metadata = {
-  title: 'StockWise AI',
-  description: 'AI-Powered Stock Analysis and Trading Platform',
+  title: 'StockWise AI: learn to invest with practice money',
+  description: 'A practice-trading coach for beginners. Trade real companies at real prices with pretend money, and get plain-words feedback on every trade.',
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="dark">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
-          rel="stylesheet"
-        />
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet" />
       </head>
-      <body className={cn('font-body antialiased')}>
-        <TooltipProvider>
-          <SidebarProvider>{children}</SidebarProvider>
-        </TooltipProvider>
+      <body className="font-body antialiased">
+        <AccountProvider>
+          <AppShell>{children}</AppShell>
+        </AccountProvider>
         <Toaster />
       </body>
     </html>

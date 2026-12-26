@@ -1,9 +1,30 @@
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { clsx, type ClassValue } from 'clsx';
+import { twMerge } from 'tailwind-merge';
 
 export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+  return twMerge(clsx(inputs));
 }
 
-export const toNum = (v: unknown, fallback = 0) =>
-  typeof v === "number" && !Number.isNaN(v) ? v : Number(v ?? NaN) || fallback;
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+
+export const money = (n: number) => usd.format(n);
+
+export const signedMoney = (n: number) => (n > 0 ? '+' : '') + usd.format(n);
+
+export const percent = (fraction: number, digits = 2) => `${(fraction * 100).toFixed(digits)}%`;
+
+export const signedPercent = (fraction: number, digits = 2) =>
+  (fraction > 0 ? '+' : '') + percent(fraction, digits);
+
+export const shareCount = (n: number) =>
+  n.toLocaleString('en-US', { maximumFractionDigits: 4 });
+
+/** Exchange time, so a visitor in any time zone sees when the price is really from. */
+export const marketTime = (ms: number) =>
+  new Date(ms).toLocaleString('en-US', {
+    timeZone: 'America/New_York',
+    month: 'short',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  }) + ' ET';
