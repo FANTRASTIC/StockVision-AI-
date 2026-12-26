@@ -53,8 +53,8 @@ const HISTORY: Record<HistoryRange, [range: string, interval: string, reuse: num
   Max: ['max', '1mo', 3600],
 };
 
-async function fetchChart(ticker: string, range: string, interval: string, reuse: number) {
-  const url = `${BASE_URL}/v8/finance/chart/${encodeURIComponent(ticker)}?range=${range}&interval=${interval}&includePrePost=false`;
+async function fetchChart(ticker: string, period: string, interval: string, reuse: number) {
+  const url = `${BASE_URL}/v8/finance/chart/${encodeURIComponent(ticker)}?${period}&interval=${interval}&includePrePost=false`;
   let body: unknown;
   try {
     // The Next.js data cache is shared by every visitor. When a refresh fails, it
@@ -125,11 +125,18 @@ export function toQuote(ticker: string, chart: YahooChart): Quote {
 }
 
 export async function getQuote(ticker: string): Promise<Quote> {
-  return toQuote(ticker, await fetchChart(ticker, '5d', '1d', 60));
+  return toQuote(ticker, await fetchChart(ticker, 'range=5d', '1d', 60));
 }
 
 export async function getHistory(ticker: string, range: HistoryRange): Promise<PricePoint[]> {
-  const points = toHistory(await fetchChart(ticker, ...HISTORY[range]));
+  const [period, interval, reuse] = HISTORY[range];
+  const points = toHistory(await fetchChart(ticker, `range=${period}`, interval, reuse));
   if (points.length < 2) throw new MarketDataError(`No price history for ${ticker}`);
   return points;
+}
+
+/** Weekly prices between two past dates (YYYY-MM-DD). The past doesn't change, so answers are kept for a week. */
+export async function getWeeks(ticker: string, from: string, to: string): Promise<PricePoint[]> {
+  const seconds = (date: string) => Date.parse(`${date}T00:00:00Z`) / 1000;
+  return toHistory(await fetchChart(ticker, `period1=${seconds(from)}&period2=${seconds(to)}`, '1wk', 604_800));
 }
