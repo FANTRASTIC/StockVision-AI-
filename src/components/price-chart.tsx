@@ -1,8 +1,8 @@
 'use client';
 
-import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { ChartRange, PricePoint } from '@/lib/market/types';
-import { money } from '@/lib/utils';
+import { cn, money } from '@/lib/utils';
 
 const format = (options: Intl.DateTimeFormatOptions) => {
   const f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', ...options });
@@ -21,36 +21,48 @@ const axisDate = (range: ChartRange) =>
 /** Rounds axis prices to what the size of the price calls for. */
 export const axisPrice = (n: number) => `$${n.toLocaleString('en-US', { maximumFractionDigits: n < 20 ? 2 : 0 })}`;
 
-export function PriceChart({ points, range, label }: { points: PricePoint[]; range: ChartRange; label: string }) {
-  const rose = points[points.length - 1].close >= points[0].close;
-  const color = rose ? 'hsl(var(--up))' : 'hsl(var(--down))';
+const AXIS_WIDTH = 66;
+
+/** The last price, pinned to the axis like a reading on a gauge. */
+function LastPrice({ viewBox, price }: { viewBox?: { x?: number; y?: number; width?: number }; price: number }) {
+  if (viewBox?.x === undefined || viewBox.y === undefined || viewBox.width === undefined) return null;
+  const x = viewBox.x + viewBox.width;
+  return (
+    <g>
+      <rect x={x} y={viewBox.y - 11} width={AXIS_WIDTH} height={22} rx={2} fill="hsl(var(--primary))" />
+      <text x={x + AXIS_WIDTH / 2} y={viewBox.y + 4.5} textAnchor="middle" fontSize={13} fontWeight={600} fill="hsl(var(--primary-foreground))" style={{ fontVariantNumeric: 'tabular-nums' }}>{money(price)}</text>
+    </g>
+  );
+}
+
+export const TICK = { fill: 'hsl(var(--muted-foreground))', fontSize: 13 };
+
+export function PriceChart({ points, range, label, className = 'h-72 sm:h-96' }: { points: PricePoint[]; range: ChartRange; label: string; className?: string }) {
+  const last = points[points.length - 1].close;
+  const color = last >= points[0].close ? 'hsl(var(--up))' : 'hsl(var(--down))';
   const tooltipDate = range === '1D' || range === '5D' ? fullTime : full;
   return (
-    <div className="h-64 w-full sm:h-80" role="img" aria-label={label}>
+    <div className={cn('w-full', className)} role="img" aria-label={label}>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={points} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-          <defs>
-            <linearGradient id="price-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={color} stopOpacity={0.25} />
-              <stop offset="100%" stopColor={color} stopOpacity={0} />
-            </linearGradient>
-          </defs>
-          <CartesianGrid vertical={false} stroke="hsl(var(--border))" />
-          <XAxis dataKey="t" tickFormatter={axisDate(range)} minTickGap={48} tickLine={false} axisLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
-          <YAxis domain={['auto', 'auto']} tickFormatter={axisPrice} width={56} tickLine={false} axisLine={false} tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }} />
+        <LineChart data={points} margin={{ top: 14, right: 0, left: 0, bottom: 0 }}>
+          <CartesianGrid stroke="hsl(var(--grid))" />
+          <XAxis dataKey="t" tickFormatter={axisDate(range)} minTickGap={56} tickLine={false} axisLine={false} tick={TICK} />
+          <YAxis orientation="right" domain={['auto', 'auto']} tickFormatter={axisPrice} width={AXIS_WIDTH} tickCount={7} tickLine={false} axisLine={false} tick={TICK} />
           <Tooltip
             isAnimationActive={false}
+            cursor={{ stroke: 'hsl(var(--foreground))', strokeWidth: 1 }}
             content={({ active, payload }) =>
               active && payload?.length ? (
-                <div className="rounded-md border bg-popover px-3 py-2 text-xs shadow-md">
+                <div className="rounded-md border border-input bg-popover px-3 py-2 text-sm">
+                  <p className="font-semibold tabular-nums">{money(payload[0].payload.close)}</p>
                   <p className="text-muted-foreground">{tooltipDate(payload[0].payload.t)}</p>
-                  <p className="text-sm font-medium tabular-nums">{money(payload[0].payload.close)}</p>
                 </div>
               ) : null
             }
           />
-          <Area type="linear" dataKey="close" stroke={color} strokeWidth={2} fill="url(#price-fill)" isAnimationActive={false} />
-        </AreaChart>
+          <Line type="linear" dataKey="close" stroke={color} strokeWidth={2} dot={false} activeDot={{ r: 4, fill: color, stroke: 'hsl(var(--background))', strokeWidth: 2 }} isAnimationActive={false} />
+          <ReferenceLine y={last} stroke="hsl(var(--signal))" strokeDasharray="2 4" label={<LastPrice price={last} />} />
+        </LineChart>
       </ResponsiveContainer>
     </div>
   );

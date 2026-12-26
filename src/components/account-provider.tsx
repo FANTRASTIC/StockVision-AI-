@@ -76,7 +76,7 @@ function AlertWatcher() {
   const { account, update } = useAccount();
   const { toast } = useToast();
   const waiting = account.alerts.filter((a) => !a.triggered);
-  const { quotes } = useQuotes(waiting.map((a) => a.ticker));
+  const { quotes } = useQuotes();
 
   useEffect(() => {
     const hits = waiting.filter((a) => quotes[a.ticker] && alertHit(a, quotes[a.ticker].price));

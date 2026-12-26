@@ -121,11 +121,14 @@ export function toQuote(ticker: string, chart: YahooChart): Quote {
     yearHigh: meta.fiftyTwoWeekHigh ?? null,
     yearLow: meta.fiftyTwoWeekLow ?? null,
     volume: meta.regularMarketVolume ?? last.volume,
+    // The last bar can lag behind the live price, so the line ends on the price itself.
+    month: [...daily.slice(0, -1).map((b) => b.close), price],
   };
 }
 
+/** One request gives the price, the day's change and the line of the past month. */
 export async function getQuote(ticker: string): Promise<Quote> {
-  return toQuote(ticker, await fetchChart(ticker, 'range=5d', '1d', 60));
+  return toQuote(ticker, await fetchChart(ticker, 'range=1mo', '1d', 60));
 }
 
 export async function getHistory(ticker: string, range: HistoryRange): Promise<PricePoint[]> {

@@ -3,14 +3,16 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import ReplayPage from '@/app/replay/page';
-import AlertsPage from '@/app/alerts/page';
-import CoachPage from '@/app/coach/page';
 import PortfolioPage from '@/app/portfolio/page';
 import { AccountProvider } from '@/components/account-provider';
-import { Deck } from '@/components/learn/deck';
+import { AskCoach } from '@/components/ask-coach';
+import { LessonBench } from '@/components/learn/lesson-bench';
+import { MarketBar } from '@/components/market-bar';
+import { ThemeSwitch } from '@/components/theme-switch';
 import { TourProvider, useTour } from '@/components/tour';
 import { Practice } from '@/components/practice';
 import { getLesson } from '@/lib/learn';
+import { STOCKS } from '@/lib/stocks';
 import { Toaster } from '@/components/ui/toaster';
 
 const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
@@ -23,10 +25,13 @@ vi.mock('next/navigation', () => ({
 
 let price: number | null;
 let ai: boolean;
+let asked: string[];
 
 beforeEach(() => {
   price = 200;
   ai = false;
+  asked = [];
+  delete document.documentElement.dataset.theme;
   localStorage.clear();
   replace.mockClear();
   window.history.replaceState(null, '', '/');
@@ -36,12 +41,13 @@ beforeEach(() => {
   Element.prototype.scrollIntoView ??= () => {};
   vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
     const u = new URL(url, 'http://test');
+    asked.push(url);
     if (u.pathname === '/api/quotes') {
       const now = price ?? 0;
-      const tickers = u.searchParams.get('symbols')!.split(',');
+      const tickers = u.searchParams.get('symbols')?.split(',') ?? STOCKS.map((s) => s.ticker);
       const quotes = price === null ? {} : Object.fromEntries(tickers.map((ticker) => [ticker, {
         ticker, price: now, previousClose: 190, change: now - 190, changePercent: now / 190 - 1, asOf: Date.UTC(2026, 11, 24, 18),
-        open: 191, dayHigh: 201, dayLow: 189, yearHigh: 250, yearLow: 150, volume: 1e6,
+        open: 191, dayHigh: 201, dayLow: 189, yearHigh: 250, yearLow: 150, volume: 1e6, month: [180, 190, now],
       }]));
       return Response.json({ quotes, missing: price === null ? tickers : [] });
     }
@@ -73,7 +79,7 @@ async function buy(amount: string) {
 
 it('a buy is saved, explained and shown in the portfolio', async () => {
   const { unmount } = show(<Practice />);
-  expect(await screen.findByText(/before it costs you anything/)).toBeTruthy();
+  expect(await screen.findByText(/money that isn’t real/)).toBeTruthy();
   await buy('4000');
   expect(await screen.findByText('You bought 20 AAPL')).toBeTruthy();
   expect(screen.getByText('40% of your money is in Apple')).toBeTruthy();
@@ -84,7 +90,13 @@ it('a buy is saved, explained and shown in the portfolio', async () => {
   show(<PortfolioPage />);
   expect((await screen.findAllByText('$10,400.00')).length).toBeGreaterThan(0);
   expect(screen.getAllByText('+$400.00').length).toBeGreaterThan(0);
-  expect(screen.getByText('“Services revenue keeps growing”')).toBeTruthy();
+  const card = screen.getByRole('button', { name: /AAPL.*Bought/ });
+  expect(within(card).getByText('$200.00')).toBeTruthy();
+  await userEvent.click(card);
+  expect(within(card).getByText('“Services revenue keeps growing”').closest('[aria-hidden="true"]')).toBeNull();
+  expect(within(card).getByText('+10.0%')).toBeTruthy();
+  await userEvent.click(screen.getByRole('button', { name: 'What it risked' }));
+  expect(await screen.findByText('40% of your money is in Apple')).toBeTruthy();
 });
 
 it('a buy above the cash balance is refused and nothing is saved', async () => {
@@ -105,9 +117,9 @@ it('without prices it says so, never shows $0.00 and blocks trading', async () =
 it('any stock can be found and chosen without leaving the page', async () => {
   const user = userEvent.setup();
   show(<Practice />);
-  expect(screen.queryByRole('button', { name: /Boeing/ })).toBeNull();
-  await user.click(screen.getByRole('button', { name: 'Energy and machines' }));
   expect(await screen.findByRole('button', { name: /Boeing/ })).toBeTruthy();
+  await user.selectOptions(screen.getByLabelText('Show'), 'Whole market');
+  expect(screen.queryByRole('button', { name: /Boeing/ })).toBeNull();
   await user.type(screen.getByRole('searchbox'), 'cola');
   await user.click(await screen.findByRole('button', { name: /Coca-Cola/ }));
   expect(replace).toHaveBeenCalledWith('/?stock=KO', { scroll: false });
@@ -126,9 +138,11 @@ it('a sentence opening alone is not a reason', async () => {
 it('a deck is played with buttons or arrow keys and finishes on the right answer', async () => {
   const user = userEvent.setup();
   const lesson = getLesson('what-is-a-stock')!;
-  show(<Deck lesson={lesson} />);
+  show(<LessonBench lesson={lesson} />);
+  expect(screen.getAllByText(lesson.cards[0].now).length).toBeGreaterThan(0);
   await user.click(screen.getByRole('button', { name: 'Next' }));
   expect(await screen.findByRole('group', { name: 'Card 2 of 6' })).toBeTruthy();
+  expect(screen.getAllByText(lesson.cards[1].now).length).toBeGreaterThan(0);
   for (let i = 3; i <= lesson.cards.length; i++) {
     await user.keyboard('{ArrowRight}');
     expect(await screen.findByRole('group', { name: `Card ${i} of 6` })).toBeTruthy();
@@ -147,17 +161,18 @@ it('an alert that is reached is announced once', async () => {
     version: 1, cash: 10000, holdings: {}, trades: [], benchmarkStart: null, watchlist: [], lessonsDone: [],
     alerts: [{ id: 'x', ticker: 'AAPL', direction: 'above', price: 199, triggered: null }],
   }));
-  show(<AlertsPage />);
+  show(<><Practice /><PortfolioPage /></>);
   expect(await screen.findByText(/^Reached: \$200\.00/)).toBeTruthy();
   expect(saved().alerts[0].triggered.price).toBe(200);
-  await user.type(screen.getByLabelText('Tell me when it reaches'), '150');
-  await user.click(screen.getByRole('button', { name: 'Add alert' }));
+  await user.click(screen.getByRole('button', { name: 'Alert' }));
+  await user.type(screen.getByLabelText('Tell me when Apple reaches'), '150');
+  await user.click(screen.getByRole('button', { name: 'Set alert' }));
   expect(screen.getByText('Apple below $150.00')).toBeTruthy();
 });
 
 it('the coach explains words without AI, and uses AI when it is on', async () => {
   const user = userEvent.setup();
-  const { unmount } = show(<CoachPage />);
+  const { unmount } = show(<AskCoach />);
   expect(await screen.findByText(/isn’t switched on/)).toBeTruthy();
   await user.click(screen.getByRole('button', { name: 'What does diversification mean?' }));
   await user.click(screen.getByRole('button', { name: 'Look it up' }));
@@ -165,7 +180,7 @@ it('the coach explains words without AI, and uses AI when it is on', async () =>
   unmount();
 
   ai = true;
-  show(<CoachPage />);
+  show(<AskCoach />);
   await user.click(await screen.findByRole('button', { name: 'What does diversification mean?' }));
   await user.click(await screen.findByRole('button', { name: 'Ask the AI coach' }));
   await waitFor(() => expect(screen.getByText('Spreading money out.')).toBeTruthy());
@@ -179,7 +194,7 @@ it('the tour opens once, can be skipped at any step and can be started again', a
   const { unmount } = render(page);
   expect(await screen.findByRole('dialog', { name: 'Welcome to StockWise' })).toBeTruthy();
   await user.click(screen.getByRole('button', { name: 'Show me around' }));
-  expect(await screen.findByRole('dialog', { name: 'Pick a company' })).toBeTruthy();
+  expect(await screen.findByRole('dialog', { name: 'The market right now' })).toBeTruthy();
   await user.click(screen.getByRole('button', { name: 'Skip' }));
   expect(screen.queryByRole('dialog')).toBeNull();
   unmount();
@@ -187,7 +202,7 @@ it('the tour opens once, can be skipped at any step and can be started again', a
   render(page);
   expect(screen.queryByRole('dialog')).toBeNull();
   await user.click(screen.getByRole('button', { name: 'Tour' }));
-  for (let i = 0; i < 5; i++) await user.click(await screen.findByRole('button', { name: 'Next' }));
+  for (let i = 0; i < 7; i++) await user.click(await screen.findByRole('button', { name: 'Next' }));
   await user.click(await screen.findByRole('button', { name: 'Done' }));
   expect(screen.queryByRole('dialog')).toBeNull();
 });
@@ -213,4 +228,43 @@ it('a replay hides the year until the end and leaves the portfolio alone', async
   expect(screen.getAllByText('+20%').length).toBeGreaterThan(1);
   expect(localStorage.getItem('stockwise.account')).toBeNull();
   expect(JSON.parse(localStorage.getItem('stockwise.replays')!)).toHaveLength(1);
+});
+
+it('a lesson leads into a practice trade without leaving it', async () => {
+  const user = userEvent.setup();
+  show(<LessonBench lesson={getLesson('write-the-reason')!} />);
+  await user.type(screen.getByLabelText('Your reason to buy Netflix'), 'Subscribers grow. I check in 3 months');
+  expect(screen.getAllByText(': yes')).toHaveLength(3);
+  await user.click(screen.getByRole('button', { name: 'Make it a practice trade in Netflix' }));
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Buy with practice money' })).toHaveProperty('disabled', false));
+  await user.click(screen.getByRole('button', { name: 'Buy with practice money' }));
+  expect(await screen.findByText('You bought 2.5 NFLX')).toBeTruthy();
+  expect(saved().trades[0].reason).toBe('Subscribers grow. I check in 3 months');
+});
+
+it.each(['what-is-a-stock', 'reading-a-price', 'spread-your-money', 'size-before-price', 'write-the-reason', 'beat-the-market', 'indicators'])('the bench for %s opens with and without prices', async (id) => {
+  const { unmount } = show(<LessonBench lesson={getLesson(id)!} />);
+  expect(await screen.findByRole('button', { name: /Make it a practice trade/ })).toBeTruthy();
+  unmount();
+  price = null;
+  show(<LessonBench lesson={getLesson(id)!} />);
+  expect(await screen.findByRole('region', { name: 'Try it' })).toBeTruthy();
+});
+
+it('the market bar and the page share one request for prices', async () => {
+  show(<><MarketBar /><Practice /></>);
+  expect(await screen.findByRole('link', { name: /^SPDR S&P 500 ETF, \$200\.00/ })).toBeTruthy();
+  expect(screen.getByRole('link', { name: /^NVIDIA/ }).getAttribute('href')).toBe('/?stock=NVDA');
+  expect(asked.filter((u) => u.startsWith('/api/quotes'))).toEqual(['/api/quotes']);
+});
+
+it('dark is the default, and a switch to light is remembered', async () => {
+  const user = userEvent.setup();
+  render(<ThemeSwitch />);
+  expect(document.documentElement.dataset.theme).toBeUndefined();
+  await user.click(screen.getByRole('button', { name: 'Switch to light mode' }));
+  expect(document.documentElement.dataset.theme).toBe('light');
+  expect(localStorage.getItem('stockwise.theme')).toBe('light');
+  await user.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
+  expect(document.documentElement.dataset.theme).toBeUndefined();
 });

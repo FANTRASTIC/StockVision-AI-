@@ -2,8 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from '@phosphor-icons/react/dist/ssr';
-import { PageTitle } from '@/components/app-shell';
-import { Deck } from '@/components/learn/deck';
+import { LessonBench } from '@/components/learn/lesson-bench';
 import { getLesson, LESSONS } from '@/lib/learn';
 
 type Props = { params: Promise<{ id: string }> };
@@ -21,11 +20,11 @@ export default async function LessonPage({ params }: Props) {
   if (!lesson) notFound();
   return (
     <>
-      <div className="space-y-3">
-        <Link href="/learn" className="inline-flex items-center gap-2 font-medium hover:underline"><ArrowLeft size={18} aria-hidden /> All decks</Link>
-        <PageTitle title={lesson.title} />
+      <div className="py-6">
+        <Link href="/learn" className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"><ArrowLeft size={18} aria-hidden /> All decks</Link>
+        <h1 className="mt-2 font-headline text-2xl font-bold sm:text-3xl">{lesson.title}</h1>
       </div>
-      <Deck key={lesson.id} lesson={lesson} />
+      <LessonBench key={lesson.id} lesson={lesson} />
     </>
   );
 }

@@ -8,21 +8,26 @@ StockWise doesn't predict prices or tell you what to buy. It is for learning and
 
 ## What it does
 
-- **Practice:** find a company by name or by kind, then buy and sell 23 large US companies and an S&P 500 fund, in any dollar amount. Every trade needs a reason.
-- **Feedback on each trade:** how much of your money is in one stock, how far it usually swings, and whether you are chasing a price that just jumped. This is arithmetic on real prices, so it works without AI.
-- **Coach:** optional AI answers to beginner questions, and a second opinion on your reasoning. "What could I lose?" shows a stock's real worst day, month and fall over the past two years.
-- **Learn:** seven card decks to play by tap, swipe or arrow key: turn a card for a word, guess the bigger move, drag a loss to see the rise that wins it back. The same word meanings open when you tap a term on other pages.
+- **Practice:** one workspace with every company on the left, the chart in the middle and your trade on the right. Buy and sell 23 large US companies and an S&P 500 fund in any dollar amount. Every trade needs a reason.
+- **Trades as cards:** each trade becomes a card. The front is the company's real price line with your price drawn across it. The back is your reason, and how it turned out.
+- **Feedback on each trade:** how much of your money is in one stock, how far it usually swings, and whether you are chasing a price that just jumped. This is arithmetic on real prices, so it works without AI. "What could I lose?" shows the stock's real worst day, month and fall over the past two years for the amount you typed.
+- **Learn beside real prices:** seven card decks. Next to each card is a bench where you try the same idea with live data, and turn it into a practice trade without leaving the lesson.
+- **Market bar:** the S&P 500 fund and the day's biggest movers on every page.
 - **Replay:** live through a real past year week by week, with the year and the company hidden until the end, then compare yourself with someone who bought the S&P 500 fund and did nothing.
-- **Portfolio:** holdings, trade history with your reasons, and your result next to the S&P 500 fund since your first trade.
-- **Charts:** moving averages, RSI and MACD, each with a sentence on what it says today.
-- **Alerts:** a message when a stock reaches your price, while StockWise is open in a tab.
+- **Portfolio:** holdings, your cards, price alerts, and your result next to the S&P 500 fund since your first trade.
+- **Chart tools:** moving averages, RSI and MACD under the chart, each with a sentence on what it says today.
+- **Coach:** optional AI answers to beginner questions, and a second opinion on your reasoning.
 - **Tour:** a short first-visit tour that can be skipped, and started again from the top bar.
+
+It opens in dark mode. The switch in the top bar changes to light, and is remembered.
 
 ## How it works
 
 | Part | Where | Notes |
 | --- | --- | --- |
 | Prices | `src/lib/market/yahoo.ts` | Checks the shape of every answer, skips gaps, and shows "not available" instead of $0.00. Answers are cached for 1 to 60 minutes, and each price shows its time. |
+| Shared quotes | `src/hooks/use-market.ts`, `src/app/api/quotes` | The market bar, the list and the portfolio read one set of quotes. The full answer is kept at the edge for a minute, so more visitors don't mean more requests to the price service. |
+| Lesson benches | `src/components/learn/labs.tsx` | One per deck. Each card has a line that says what to try on the bench. |
 | Trading rules | `src/lib/portfolio.ts` | Pure functions: average cost, realized gain, refusing bad orders. |
 | Trade feedback | `src/lib/feedback.ts` | Rules of thumb with fixed limits at the top of the file. |
 | Market replay | `src/lib/replay.ts` | Old weekly prices are fetched when needed and shown from a starting point of 100, so they don't give the year away. No price history is stored in this repo. |
@@ -53,4 +58,4 @@ npm run dev                  # http://localhost:9002
 
 ## Built with
 
-Next.js (App Router), React, TypeScript, Tailwind CSS, Radix UI, Motion, Recharts, Zod, Genkit with Gemini, and Vitest. It began as a Firebase Studio prototype.
+Next.js (App Router), React, TypeScript, Tailwind CSS, Radix UI, Motion, Recharts, Zod, Genkit with Gemini, and Vitest. The typefaces are Anybody and Sofia Sans, both under the SIL Open Font License and served from the app itself. It began as a Firebase Studio prototype.

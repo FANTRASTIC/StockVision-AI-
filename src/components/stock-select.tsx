@@ -14,7 +14,7 @@ export function StockSelect({ value, onChange, label = 'Stock' }: { value: strin
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="h-10 w-full rounded-md border border-input bg-card px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:text-sm"
+        className="h-10 w-full rounded-md border border-input bg-card px-3 text-base"
       >
         {STOCKS.map((s) => <option key={s.ticker} value={s.ticker}>{s.name} ({s.ticker})</option>)}
       </select>

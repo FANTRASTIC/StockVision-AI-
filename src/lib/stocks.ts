@@ -64,19 +64,3 @@ export const GROUPS: StockGroup[] = [
   { id: 'money', label: 'Money and health', tickers: inSectors('Finance', 'Health care') },
   { id: 'industry', label: 'Energy and machines', tickers: ['TSLA', ...inSectors('Energy', 'Industrial')] },
 ];
-
-export type SuitId = Exclude<GroupId, 'brands'> | 'health';
-
-/** The mark on a stock's card: one shape for each kind of business, like a suit. */
-export function suitOf(stock: Stock): SuitId {
-  switch (stock.sector) {
-    case FUND_SECTOR: return 'fund';
-    case 'Technology':
-    case 'Communication': return 'tech';
-    case 'Finance': return 'money';
-    case 'Health care': return 'health';
-    case 'Energy':
-    case 'Industrial': return 'industry';
-    default: return 'everyday';
-  }
-}

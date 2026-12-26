@@ -8,13 +8,11 @@ import { cn, money } from '@/lib/utils';
 type Of<K extends LessonCard['kind']> = Extract<LessonCard, { kind: K }>;
 
 const Heading = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="text-balance font-headline text-2xl font-bold leading-tight">{children}</h2>
+  <h2 className="font-headline text-2xl font-bold leading-tight">{children}</h2>
 );
 
 const Verdict = ({ right, children }: { right: boolean; children: React.ReactNode }) => (
-  <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="text-sm">
-    <span className={cn('font-semibold', right ? 'text-up' : 'text-down')}>{right ? 'Right.' : 'Not quite.'}</span> {children}
-  </motion.p>
+  <p><span className={cn('font-semibold', right && 'text-signal')}>{right ? 'Right.' : 'Not quite.'}</span> {children}</p>
 );
 
 const optionStyle = 'w-full rounded-md border border-input px-4 py-3 text-left font-medium transition-colors hover:bg-muted';
@@ -27,20 +25,18 @@ export function ChoiceCard({ card, onRight }: { card: Of<'choice'>; onRight: () 
       <Heading>{card.question}</Heading>
       <div className="space-y-2">
         {card.options.map((option, i) => (
-          <motion.button
+          <button
             key={option}
             type="button"
             aria-pressed={picked === i}
-            // A wrong pick shakes its head.
-            animate={picked === i && !right ? { x: [0, -8, 8, -5, 5, 0] } : { x: 0 }}
             onClick={() => {
               setPicked(i);
               if (i === card.answer) onRight();
             }}
-            className={cn(optionStyle, picked === i && (right ? 'border-up bg-up/10' : 'border-down bg-down/10'))}
+            className={cn(optionStyle, picked === i && (right ? 'border-signal text-signal' : 'border-dashed text-muted-foreground'))}
           >
             {option}
-          </motion.button>
+          </button>
         ))}
       </div>
       <div aria-live="polite">
@@ -68,7 +64,7 @@ export function MovesCard() {
               <span className="flex justify-between gap-3"><span>{m.name}</span><span className="tabular-nums">{money(m.from)} to {money(m.to)}</span></span>
               <span className="mt-2 block h-4 rounded-sm bg-muted">
                 {picked !== null && (
-                  <motion.span initial={{ width: 0 }} animate={{ width: `${change * 1000}%` }} transition={{ duration: 0.7 }} className="block h-full rounded-sm bg-primary" />
+                  <motion.span initial={{ width: 0 }} animate={{ width: `${change * 1000}%` }} transition={{ duration: 0.7 }} className="block h-full bg-foreground" />
                 )}
               </span>
               <span className="mt-1 block text-sm text-muted-foreground">{picked === null ? `Up ${money(m.to - m.from)}` : `Up ${Math.round(change * 100)}%`}</span>
@@ -103,11 +99,11 @@ export function ZoomCard() {
     <div className="flex h-full flex-col gap-4">
       <Heading>Same company, three stories</Heading>
       <svg viewBox="-5 0 310 110" className="w-full" role="img" aria-label={`Example chart. ${VIEWS[view].says}`}>
-        <motion.path initial={false} animate={{ d: path(VIEWS[view].prices) }} transition={{ duration: 0.5 }} fill="none" stroke="hsl(var(--primary))" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
+        <motion.path initial={false} animate={{ d: path(VIEWS[view].prices) }} transition={{ duration: 0.5 }} fill="none" stroke="hsl(var(--foreground))" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />
       </svg>
       <div className="grid grid-cols-3 gap-2">
         {(Object.keys(VIEWS) as View[]).map((v) => (
-          <button key={v} type="button" aria-pressed={v === view} onClick={() => setView(v)} className={cn('rounded-md border px-2 py-2.5 text-sm font-medium', v === view ? 'border-primary bg-primary text-primary-foreground' : 'border-input hover:bg-muted')}>{v}</button>
+          <button key={v} type="button" aria-pressed={v === view} onClick={() => setView(v)} className={cn('rounded-md border px-2 py-2.5 text-sm font-medium', v === view ? 'border-signal text-signal' : 'border-input hover:bg-muted')}>{v}</button>
         ))}
       </div>
       <p aria-live="polite" className="font-semibold">{VIEWS[view].says}</p>
@@ -139,13 +135,13 @@ export function SpreadCard() {
           const on = picked.includes(name);
           const hit = bad && name === picked[0];
           return (
-            <button key={name} type="button" aria-pressed={on} onClick={() => toggle(name)} className={cn('relative h-20 overflow-hidden rounded-md border p-2.5 text-left', on ? 'border-primary' : 'border-input hover:bg-muted')}>
+            <button key={name} type="button" aria-pressed={on} onClick={() => toggle(name)} className={cn('relative h-20 overflow-hidden rounded-md border p-2.5 text-left', on ? 'border-foreground' : 'border-input hover:bg-muted')}>
               <motion.span
                 aria-hidden
                 initial={false}
                 animate={{ height: on ? `${(each / POT) * (hit ? 1 - FALL : 1) * 100}%` : '0%' }}
                 transition={{ duration: 0.45 }}
-                className={cn('absolute inset-x-0 bottom-0', hit ? 'bg-down/30' : 'bg-primary/20')}
+                className={cn('absolute inset-x-0 bottom-0', hit ? 'bg-down/30' : 'bg-foreground/15')}
               />
               <span className="relative block text-sm font-semibold">{name}</span>
               <span className="relative block text-sm tabular-nums">{on ? money(hit ? each - loss : each) : 'Nothing'}</span>
@@ -157,14 +153,12 @@ export function SpreadCard() {
         Bad news: the {picked[0].toLowerCase()} falls 60%
       </button>
       <div aria-live="polite" className="min-h-[3.75rem] text-sm">
-        <AnimatePresence mode="wait">
-          {bad && (
-            <motion.p key={picked.length} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}>
+        {bad && (
+            <p>
               You lost <span className="font-semibold text-down">{money(loss)}</span> of $1,000.{' '}
               {picked.length === 1 ? 'Add more companies and try the same bad news again.' : `With everything in one company, it would have been ${money(POT * FALL)}.`}
-            </motion.p>
-          )}
-        </AnimatePresence>
+            </p>
+        )}
       </div>
     </div>
   );
@@ -179,17 +173,17 @@ export function RecoverCard() {
     <div className="flex h-full flex-col gap-4">
       <Heading>How far is the way back?</Heading>
       <div className="flex h-32 items-end gap-4" aria-hidden>
-        {[{ label: 'Before', value: 100, color: 'bg-primary' }, { label: 'After', value: left, color: 'bg-down' }].map((b) => (
+        {[{ label: 'Before', value: 100, color: 'bg-foreground' }, { label: 'After', value: left, color: 'bg-down' }].map((b) => (
           <div key={b.label} className="flex h-full flex-1 flex-col justify-end text-center text-sm">
             <span className="tabular-nums">${b.value}</span>
-            <div className={cn('rounded-t-sm', b.color)} style={{ height: `${b.value * 0.75}%` }} />
+            <div className={cn('', b.color)} style={{ height: `${b.value * 0.75}%` }} />
             <span className="mt-1 text-muted-foreground">{b.label}</span>
           </div>
         ))}
       </div>
       <div>
         <label htmlFor={id} className="font-medium">The stock falls {loss}%</label>
-        <input id={id} type="range" min={5} max={90} step={5} value={loss} onChange={(e) => setLoss(Number(e.target.value))} className="mt-2 h-8 w-full accent-[hsl(var(--primary))]" />
+        <input id={id} type="range" min={5} max={90} step={5} value={loss} onChange={(e) => setLoss(Number(e.target.value))} className="mt-2 h-8 w-full accent-[hsl(var(--signal))]" />
       </div>
       <p aria-live="polite">
         To get back to $100, it must rise <span className="font-headline text-2xl font-bold tabular-nums">{Math.round(gain * 100)}%</span>.
@@ -224,7 +218,7 @@ export function SortCard({ card }: { card: Of<'sort'> }) {
     <div className="flex h-full flex-col gap-4">
       <Heading>Could you check this reason later?</Heading>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.p key={at} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.2 }} className="flex min-h-28 items-center rounded-md bg-muted p-4 text-lg font-medium">
+        <motion.p key={at} initial={{ opacity: 0, x: 40, rotate: 2 }} animate={{ opacity: 1, x: 0, rotate: 0 }} exit={{ opacity: 0, x: -40, rotate: -2 }} transition={{ duration: 0.2 }} className="flex min-h-28 items-center rounded-md border border-input p-4 text-lg font-medium">
           “{reason.text}”
         </motion.p>
       </AnimatePresence>

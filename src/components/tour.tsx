@@ -3,7 +3,6 @@
 import { usePathname, useRouter } from 'next/navigation';
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { motion } from 'motion/react';
 import { X } from '@phosphor-icons/react';
 
 const SEEN = 'stockwise.tour';
@@ -12,11 +11,13 @@ const GAP = 12;
 /** `at` names a data-tour element. Without one, the card sits in the middle. */
 const STEPS: { at?: string; title: string; text: string }[] = [
   { title: 'Welcome to StockWise', text: 'You have $10,000 of pretend money to learn with. Want a quick look at where everything is?' },
-  { at: 'picker', title: 'Pick a company', text: 'Search by name or choose a kind of company. Tap a card to open it.' },
+  { at: 'market', title: 'The market right now', text: 'The whole market first, then the companies that moved most. Tap one to open it. A big move is news, not a reason to buy.' },
+  { at: 'picker', title: 'Pick a company', text: 'Every company is in this list. Search by name, or show one kind.' },
   { at: 'chart', title: 'See how it has moved', text: 'Switch between a day and many years. Words with dots under them open their meaning.' },
-  { at: 'trade', title: 'Buy it, and say why', text: 'Choose an amount and write a short reason. You’ll see straight away what the trade risks.' },
-  { at: 'learn', title: 'New to all this?', text: 'Learn has seven small card decks. The first one takes a couple of minutes.' },
-  { at: 'replay', title: 'Live through a real year', text: 'Replay hides the year and lets you decide week by week. Nothing here touches your portfolio.' },
+  { at: 'trade', title: 'Buy it, and say why', text: 'Choose an amount and write a short reason. Below it you see what that amount could lose.' },
+  { at: 'cards', title: 'Your trades become cards', text: 'The front is the company’s price line. Turn it over for your reason, and how it turned out.' },
+  { at: 'learn', title: 'New to all this?', text: 'Learn has seven small decks. Each card sits beside real prices, so you can try the idea straight away.' },
+  { at: 'replay', title: 'Live through a real year', text: 'Replay hides the year and lets you decide week by week. Nothing there touches your portfolio.' },
   { at: 'help', title: 'That’s everything', text: 'Press this button whenever you want to see the tour again.' },
 ];
 
@@ -116,9 +117,9 @@ function Tour({ step, setStep, onClose }: { step: number; setStep: (n: number) =
         <Dialog.Overlay className="fixed inset-0 z-50">
           {box ? (
             // A lit window over the element: its huge shadow darkens the rest.
-            <div className="absolute rounded-lg outline outline-4 outline-marigold" style={{ ...box, boxShadow: '0 0 0 200vmax hsl(var(--foreground) / 0.6)' }} />
+            <div className="absolute rounded-lg outline outline-2 outline-signal" style={{ ...box, boxShadow: '0 0 0 200vmax hsl(var(--scrim) / 0.75)' }} />
           ) : (
-            <div className="absolute inset-0 bg-foreground/60" />
+            <div className="absolute inset-0 bg-scrim/75" />
           )}
         </Dialog.Overlay>
         <Dialog.Content
@@ -128,13 +129,13 @@ function Tour({ step, setStep, onClose }: { step: number; setStep: (n: number) =
             if (e.key === 'ArrowRight' && !last) setStep(step + 1);
             if (e.key === 'ArrowLeft' && step > 0) setStep(step - 1);
           }}
-          className="fixed z-[60] w-[min(22rem,calc(100vw-1.5rem))] rounded-lg border bg-card p-5 outline-none"
+          className="fixed z-[60] w-[min(22rem,calc(100vw-1.5rem))] rounded-lg border border-input bg-popover p-5 outline-none"
           style={place ?? { top: 0, left: 0, visibility: 'hidden' }}
         >
-          <motion.div key={step} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}>
+          <div>
             <Dialog.Title className="pr-8 font-headline text-xl font-bold">{title}</Dialog.Title>
             <Dialog.Description className="mt-1.5 text-muted-foreground">{text}</Dialog.Description>
-          </motion.div>
+          </div>
           <div className="mt-5 flex items-center justify-between gap-3">
             {last ? <span /> : <button type="button" onClick={onClose} className="rounded-md py-2 pr-3 font-medium underline underline-offset-4">Skip</button>}
             <span className="text-sm tabular-nums text-muted-foreground">{step > 0 && `${step} of ${STEPS.length - 1}`}</span>

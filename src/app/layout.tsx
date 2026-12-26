@@ -1,22 +1,25 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import '@fontsource-variable/anybody/wdth.css';
+import '@fontsource-variable/sofia-sans/wght.css';
 import './globals.css';
 import { AccountProvider } from '@/components/account-provider';
 import { AppShell } from '@/components/app-shell';
 import { MotionSettings } from '@/components/motion';
 import { Toaster } from '@/components/ui/toaster';
+import { THEME_SCRIPT } from '@/lib/theme';
 
 export const metadata: Metadata = {
   title: 'StockWise AI: learn to invest with practice money',
   description: 'A practice-trading coach for beginners. Trade real companies at real prices with pretend money, and get plain-words feedback on every trade.',
 };
 
+export const viewport: Viewport = { themeColor: '#0d0c0a' };
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body className="font-body antialiased">
         <MotionSettings>

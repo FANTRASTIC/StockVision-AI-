@@ -12,6 +12,8 @@ export type Quote = {
   yearHigh: number | null;
   yearLow: number | null;
   volume: number | null;
+  /** Daily closing prices of the past month, oldest first. They draw the small charts. */
+  month: number[];
 };
 
 export type PricePoint = { t: number; close: number };

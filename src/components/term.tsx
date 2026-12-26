@@ -11,8 +11,8 @@ export function Term({ k, children }: { k: TermKey; children?: React.ReactNode }
       <PopoverTrigger className="rounded-sm text-left underline decoration-current decoration-dotted underline-offset-4">
         {children ?? name}
       </PopoverTrigger>
-      <PopoverContent className="text-sm">
-        <p className="font-headline text-base font-bold">{name}</p>
+      <PopoverContent className="font-body text-base font-normal tracking-normal">
+        <p className="font-headline text-lg font-bold">{name}</p>
         <p className="mt-1 text-muted-foreground">{meaning}</p>
       </PopoverContent>
     </Popover>

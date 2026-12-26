@@ -16,6 +16,9 @@ export const percent = (fraction: number, digits = 2) => `${(fraction * 100).toF
 export const signedPercent = (fraction: number, digits = 2) =>
   (fraction > 0 ? '+' : '') + percent(fraction, digits);
 
+/** 48,200,000 as 48.2M. */
+export const compact = (n: number) => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+
 export const shareCount = (n: number) =>
   n.toLocaleString('en-US', { maximumFractionDigits: 4 });
 

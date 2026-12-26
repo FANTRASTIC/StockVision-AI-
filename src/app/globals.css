@@ -2,41 +2,65 @@
 @tailwind components;
 @tailwind utilities;
 
-/* One direction: "paper" trading as printed paper on a green card table.
-   Paper for reading and trading, felt for play, marigold only for "you are here" and rewards. */
+/* One direction: a measuring instrument at night. Near-black, warm off-white, thin lines,
+   and one amber for "act here" and "you are here". Green and red only ever mean gain and loss. */
 @layer base {
-  :root {
-    color-scheme: light;
-    --background: 90 14% 93%;
-    --foreground: 160 35% 10%;
-    --card: 80 30% 99%;
-    --card-foreground: 160 35% 10%;
-    --popover: 80 30% 99%;
-    --popover-foreground: 160 35% 10%;
-    --primary: 161 52% 19%;
-    --primary-foreground: 80 30% 97%;
-    --secondary: 95 16% 86%;
-    --secondary-foreground: 160 35% 10%;
-    --muted: 92 14% 89%;
-    --muted-foreground: 155 12% 32%;
-    --accent: 92 14% 89%;
-    --accent-foreground: 160 35% 10%;
-    --destructive: 8 68% 40%;
+  :root,
+  :root[data-theme='light'] .inverse {
+    color-scheme: dark;
+    --background: 45 10% 4.5%;
+    --foreground: 42 30% 90%;
+    --card: 45 9% 7.5%;
+    --card-foreground: 42 30% 90%;
+    --popover: 45 9% 10%;
+    --popover-foreground: 42 30% 90%;
+    --primary: 38 95% 56%;
+    --primary-foreground: 45 20% 6%;
+    --secondary: 45 8% 13%;
+    --secondary-foreground: 42 30% 90%;
+    --muted: 45 8% 13%;
+    --muted-foreground: 42 10% 64%;
+    --accent: 45 8% 13%;
+    --accent-foreground: 42 30% 90%;
+    --destructive: 8 62% 44%;
     --destructive-foreground: 0 0% 100%;
-    --border: 100 11% 79%;
-    --input: 105 9% 62%;
-    --ring: 161 52% 19%;
-    --radius: 0.625rem;
-    --felt: 161 48% 16%;
-    --felt-line: 158 32% 27%;
-    --felt-foreground: 85 26% 94%;
-    --felt-muted: 120 14% 76%;
-    --felt-up: 145 55% 72%;
-    --felt-down: 12 92% 80%;
-    --marigold: 42 90% 57%;
-    --up: 156 68% 25%;
-    --down: 8 72% 41%;
-    --warn: 30 92% 31%;
+    --border: 45 8% 18%;
+    --input: 43 7% 42%;
+    /* Amber as a line or as text. The light theme needs a darker one than its buttons. */
+    --signal: 38 95% 56%;
+    --ring: 38 95% 56%;
+    --scrim: 45 10% 2%;
+    --grid: 45 8% 12%;
+    --radius: 3px;
+    --up: 150 48% 56%;
+    --down: 8 84% 67%;
+  }
+
+  /* `inverse` is the other side of a card: it always wears the opposite theme. */
+  :root[data-theme='light'],
+  :root:not([data-theme='light']) .inverse {
+    color-scheme: light;
+    --background: 60 7% 93%;
+    --foreground: 45 15% 9%;
+    --card: 60 12% 97%;
+    --card-foreground: 45 15% 9%;
+    --popover: 60 12% 98%;
+    --popover-foreground: 45 15% 9%;
+    --primary: 38 95% 54%;
+    --secondary: 55 7% 86%;
+    --secondary-foreground: 45 15% 9%;
+    --muted: 55 7% 86%;
+    --muted-foreground: 45 8% 33%;
+    --accent: 55 7% 86%;
+    --accent-foreground: 45 15% 9%;
+    --border: 50 6% 78%;
+    --input: 45 5% 50%;
+    --signal: 30 95% 28%;
+    --ring: 30 95% 28%;
+    --scrim: 45 15% 9%;
+    --grid: 50 6% 87%;
+    --up: 155 72% 23%;
+    --down: 8 74% 40%;
   }
 
   * {
@@ -47,13 +71,48 @@
     @apply bg-background text-foreground;
   }
 
-  :focus-visible {
-    outline: 3px solid hsl(var(--ring));
-    outline-offset: 2px;
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 
-  .bg-felt :focus-visible {
-    outline-color: hsl(var(--marigold));
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  /* Anybody has a width axis. A little wide is what gives the headings their voice. */
+  .font-headline {
+    font-stretch: 112%;
+    letter-spacing: -0.01em;
+  }
+
+  .stretch-tight {
+    font-stretch: 80%;
+  }
+
+  /* The fine grid behind every drawn price line. */
+  .bg-graph {
+    background-image:
+      linear-gradient(to right, hsl(var(--grid)) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--grid)) 1px, transparent 1px);
+    background-size: 14px 14px;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--border)) transparent;
   }
 }
 

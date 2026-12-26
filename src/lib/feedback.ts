@@ -9,6 +9,16 @@ export const LIMITS = { bigPosition: 0.25, smallPosition: 0.1, sector: 0.5, mont
 
 const HYPE = /\b(moon|yolo|hype|tip|guaranteed|can(?:'|’)?t lose|everyone(?:'|’)?s? (?:is )?buying|fomo)\b/i;
 
+const FACT = /\b(sales|revenue|profit\w*|earn\w*|customers?|users?|subscribers?|members?|stores?|shops?|products?|orders?|market share|dividends?|debt|costs?|spread|diversif\w*)\b/i;
+const WHEN = /\b(months?|quarters?|quarterly|years?|yearly|weeks?|20\d\d|january|february|march|april|june|july|august|september|october|november|december)\b/i;
+
+/** Three plain checks on a written reason. It looks for words, so it can't tell whether the reason is right. */
+export const checkReason = (reason: string) => ({
+  fact: FACT.test(reason),
+  calm: reason.trim() !== '' && !HYPE.test(reason),
+  when: WHEN.test(reason),
+});
+
 /**
  * Feedback worked out from real prices, with no AI. `closes` is two years of daily
  * prices, oldest first, and may be empty when the price service has none.

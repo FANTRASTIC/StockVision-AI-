@@ -1,14 +1,14 @@
 'use client';
 
 import { useId, useRef, useState } from 'react';
-import { motion } from 'motion/react';
 import { useAccount } from './account-provider';
 import { CoachAnswer } from './coach-answer';
 import { FeedbackList } from './feedback-list';
-import { Rosette } from './icons';
+import { LossTable } from './loss-table';
+import { Deal } from './motion';
 import { Term } from './term';
+import { TradeCard } from './trade-card';
 import { Button } from './ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
@@ -29,13 +29,19 @@ const STARTERS = {
   sell: ['My reason for buying changed: ', 'It became too big a part because ', 'I need the cash for '],
 };
 
-export function TradePanel({ stock, quote }: { stock: Stock; quote?: Quote }) {
+export function TradePanel({ stock, quote, startAmount = '500', startReason = '', showRisk = true }: {
+  stock: Stock;
+  quote?: Quote;
+  startAmount?: string;
+  startReason?: string;
+  showRisk?: boolean;
+}) {
   const { account, ready, update } = useAccount();
   const id = useId();
   const [side, setSide] = useState<Order['side']>('buy');
-  const [amount, setAmount] = useState('500');
+  const [amount, setAmount] = useState(startAmount);
   const [sellAll, setSellAll] = useState(false);
-  const [reason, setReason] = useState('');
+  const [reason, setReason] = useState(startReason);
   const [error, setError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
   const reasonBox = useRef<HTMLTextAreaElement>(null);
@@ -94,19 +100,16 @@ export function TradePanel({ stock, quote }: { stock: Stock; quote?: Quote }) {
     }
   };
 
-  if (done) return <TradeResult trade={done} stock={stock} onClose={() => setDone(null)} />;
+  if (done) return <TradeResult trade={done} quote={quote} onClose={() => setDone(null)} />;
 
   return (
-    <Card>
-      <CardHeader className="p-4 sm:p-6">
-        <CardTitle className="font-headline text-xl font-bold">Trade {stock.name}</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          {ready ? `${money(account.cash)} practice cash left` : 'Loading your account…'}
-          {held > 0 && ` · you own ${shareCount(held)} shares`}
-        </p>
-      </CardHeader>
-      <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
-        <form onSubmit={submit} className="space-y-4">
+    <section aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`} className="font-headline text-xl font-bold">Trade {stock.name}</h2>
+      <p className="mt-1 text-sm tabular-nums text-muted-foreground">
+        {ready ? `${money(account.cash)} practice cash left` : 'Loading your account…'}
+        {held > 0 && `. You own ${shareCount(held)} shares.`}
+      </p>
+      <form onSubmit={submit} className="mt-5 space-y-5">
           <Tabs value={side} onValueChange={switchSide}>
             <TabsList className="grid w-full grid-cols-2">
               <TabsTrigger value="buy">Buy</TabsTrigger>
@@ -167,7 +170,7 @@ export function TradePanel({ stock, quote }: { stock: Stock; quote?: Quote }) {
                     key={s}
                     type="button"
                     onClick={() => { setReason(s); reasonBox.current?.focus(); }}
-                    className="rounded-md border border-input px-2.5 py-1.5 text-left text-xs hover:bg-muted"
+                    className="rounded-md border border-input px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-muted"
                   >
                     {s.trim()}…
                   </button>
@@ -176,73 +179,56 @@ export function TradePanel({ stock, quote }: { stock: Stock; quote?: Quote }) {
             )}
           </div>
 
-          {error && <p role="alert" className="text-sm text-down">{error}</p>}
+          {error && <p role="alert" className="font-medium text-signal">{error}</p>}
           <Button type="submit" className="w-full" disabled={!ready || !quote || placing}>
             {placing ? 'Placing your trade…' : `${side === 'buy' ? 'Buy' : 'Sell'} with practice money`}
           </Button>
-        </form>
-      </CardContent>
-    </Card>
+      </form>
+      {showRisk && side === 'buy' && dollars > 0 && (
+        <div className="mt-6 border-t pt-4">
+          <h3 className="font-semibold">What could I lose?</h3>
+          <p className="mb-1 text-sm text-muted-foreground">What {money(dollars)} in {stock.name} would have gone through in the past two years. The next fall can be bigger.</p>
+          <LossTable ticker={stock.ticker} dollars={dollars} />
+        </div>
+      )}
+    </section>
   );
 }
 
-function TradeResult({ trade, stock, onClose }: { trade: Trade; stock: Stock; onClose: () => void }) {
+function TradeResult({ trade, quote, onClose }: { trade: Trade; quote?: Quote; onClose: () => void }) {
   const { status, answer, error, loading, ask } = useCoach();
   const canAsk = status?.configured && status.remaining > 0;
   return (
-    <Card aria-live="polite" className="relative overflow-hidden">
-      <Seal />
-      <CardHeader className="border-b-2 border-dashed p-4 pr-28 sm:p-6 sm:pr-28">
-        <CardTitle className="font-headline text-xl font-bold">
-          You {trade.side === 'buy' ? 'bought' : 'sold'} {shareCount(trade.shares)} {stock.ticker}
-        </CardTitle>
-        <p className="text-sm text-muted-foreground">
-          {money(trade.shares * trade.price)} in total, at {money(trade.price)} a share.
-        </p>
-      </CardHeader>
-      <CardContent className="space-y-5 p-4 sm:p-6">
-        <FeedbackList items={trade.feedback} dealt />
-        <p className="text-xs text-muted-foreground">Worked out from real prices and common rules of thumb, not from a prediction.</p>
-        {answer && <CoachAnswer answer={answer} />}
-        {error && <p role="alert" className="text-sm text-muted-foreground">{error}</p>}
-        <div className="flex flex-wrap gap-2">
-          <Button onClick={onClose}>Done</Button>
-          {canAsk && !answer && (
-            <Button
-              variant="outline"
-              disabled={loading}
-              onClick={() =>
-                ask({
-                  kind: 'trade',
-                  side: trade.side,
-                  ticker: trade.ticker,
-                  shares: trade.shares,
-                  price: trade.price,
-                  reason: trade.reason,
-                  checks: trade.feedback.map((f) => `${f.title}. ${f.detail}`.slice(0, 300)),
-                })
-              }
-            >
-              {loading ? 'Reading your reason…' : 'Ask AI about my reason'}
-            </Button>
-          )}
-        </div>
-      </CardContent>
-    </Card>
-  );
-}
-
-/** Rewards writing the reason down, whatever the trade goes on to do. */
-function Seal() {
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 1.6, rotate: 0 }}
-      animate={{ opacity: 1, scale: 1, rotate: -12 }}
-      transition={{ delay: 0.25, duration: 0.3, ease: 'easeIn' }}
-      className="absolute right-3 top-3 flex h-20 w-20 items-center justify-center text-warn"
-    >
-      <Rosette petals={14} className="absolute inset-0 h-full w-full [&>circle:last-child]:fill-card" />
-      <span className="relative bg-card px-1 text-center font-headline text-xs font-bold leading-tight">Reason noted</span>
-    </motion.div>
+    <section aria-live="polite">
+      <h2 className="font-headline text-xl font-bold">You {trade.side === 'buy' ? 'bought' : 'sold'} {shareCount(trade.shares)} {trade.ticker}</h2>
+      <p className="mt-1 text-sm tabular-nums text-muted-foreground">{money(trade.shares * trade.price)} in total. This is your card for it. Turn it over to see your reason.</p>
+      <div className="bg-graph -mx-1 my-5 flex justify-center border py-5"><Deal><TradeCard trade={trade} quote={quote} /></Deal></div>
+      <FeedbackList items={trade.feedback} />
+      <p className="mt-4 text-sm text-muted-foreground">Worked out from real prices and common rules of thumb, not from a prediction.</p>
+      {answer && <div className="mt-4"><CoachAnswer answer={answer} /></div>}
+      {error && <p role="alert" className="mt-4 text-sm text-muted-foreground">{error}</p>}
+      <div className="mt-5 flex flex-wrap gap-2">
+        <Button onClick={onClose}>Done</Button>
+        {canAsk && !answer && (
+          <Button
+            variant="outline"
+            disabled={loading}
+            onClick={() =>
+              ask({
+                kind: 'trade',
+                side: trade.side,
+                ticker: trade.ticker,
+                shares: trade.shares,
+                price: trade.price,
+                reason: trade.reason,
+                checks: trade.feedback.map((f) => `${f.title}. ${f.detail}`.slice(0, 300)),
+              })
+            }
+          >
+            {loading ? 'Reading your reason…' : 'Ask AI about my reason'}
+          </Button>
+        )}
+      </div>
+    </section>
   );
 }

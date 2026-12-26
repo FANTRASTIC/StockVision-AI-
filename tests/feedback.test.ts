@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { reviewTrade } from '@/lib/feedback';
+import { checkReason, reviewTrade } from '@/lib/feedback';
 import { order, place, start } from './helpers';
 
 const flat = new Array(300).fill(100);
@@ -53,4 +53,11 @@ describe('feedback on a sell', () => {
   it('calls an unchanged price neither a gain nor a loss', () => {
     expect(reviewTrade(owned, order({ side: 'sell' }), {}, flat)[0].title).toBe('You sold at the price you paid');
   });
+});
+
+it('checks a written reason for a fact, a date and hype', () => {
+  expect(checkReason('')).toEqual({ fact: false, calm: false, when: false });
+  expect(checkReason('It is going to the moon')).toEqual({ fact: false, calm: false, when: false });
+  expect(checkReason('The price may go up')).toEqual({ fact: false, calm: true, when: false });
+  expect(checkReason('Subscribers grow again. I’ll look in three months.')).toEqual({ fact: true, calm: true, when: true });
 });

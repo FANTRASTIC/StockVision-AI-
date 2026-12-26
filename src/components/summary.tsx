@@ -1,8 +1,7 @@
 'use client';
 
-import { motion } from 'motion/react';
 import { useAccount } from './account-provider';
-import { Counting, Skeleton } from './motion';
+import { Skeleton } from './motion';
 import { Term } from './term';
 import { useQuotes } from '@/hooks/use-market';
 import { benchmarkGain, valueAccount } from '@/lib/portfolio';
@@ -11,7 +10,7 @@ import { cn, money, percent, signedMoney, signedPercent } from '@/lib/utils';
 
 export function useValuation() {
   const { account, ready } = useAccount();
-  const { quotes, loading } = useQuotes(ready ? [BENCHMARK, ...Object.keys(account.holdings)] : []);
+  const { quotes, loading } = useQuotes();
   const prices = Object.fromEntries(Object.entries(quotes).map(([t, q]) => [t, q.price]));
   return {
     account,
@@ -22,29 +21,23 @@ export function useValuation() {
   };
 }
 
-const tone = (n: number) => (n > 0 ? 'text-felt-up' : n < 0 ? 'text-felt-down' : undefined);
+const tone = (n: number) => (n > 0 ? 'text-up' : n < 0 ? 'text-down' : undefined);
 
+/** Your money in one line of numbers. */
 export function Summary() {
-  const { account, quotes, value, market, loading } = useValuation();
-  const slices = Object.entries(account.holdings)
-    .map(([ticker, h]) => ({ name: ticker, worth: h.shares * (quotes[ticker]?.price ?? h.avgCost) }))
-    .sort((a, b) => b.worth - a.worth);
-
+  const { account, value, market, loading } = useValuation();
   return (
-    <section aria-label="Your money" className="space-y-6 rounded-lg bg-felt p-5 text-felt-foreground sm:p-7">
-      <div className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-        <Figure label="Portfolio value" big>{loading ? <Blank /> : <Counting value={value.total} format={money} />}</Figure>
-        <Figure label="Cash left">{loading ? <Blank /> : <Counting value={account.cash} format={money} />}</Figure>
-        <Figure label="Your result" note={loading ? undefined : signedMoney(value.gain)}>
-          {loading ? <Blank /> : <span className={tone(value.gain)}>{signedPercent(value.gainPercent)}</span>}
+    <section aria-label="Your money" data-tour="money">
+      <dl className="grid grid-cols-2 gap-x-6 gap-y-4 py-5 lg:grid-cols-[1.3fr_1fr_1fr_1.3fr]">
+        <Figure label="Portfolio value" loading={loading}>{money(value.total)}</Figure>
+        <Figure label="Cash left" loading={loading}>{money(account.cash)}</Figure>
+        <Figure label="Your result" note={account.trades.length ? signedMoney(value.gain) : undefined} loading={loading}><span className={tone(value.gain)}>{signedPercent(value.gainPercent)}</span></Figure>
+        <Figure label={<Term k="sp500">S&P 500 fund</Term>} note={market === null ? undefined : 'since your first trade'} loading={loading}>
+          {market === null ? <span className="font-body text-base font-normal tracking-normal text-muted-foreground">Starts at your first trade</span> : <span className={tone(market)}>{signedPercent(market)}</span>}
         </Figure>
-        <Figure label={<Term k="sp500">S&P 500 fund</Term>} note={market === null ? undefined : 'Since your first trade'}>
-          {loading ? <Blank /> : market === null ? <span className="text-base font-normal text-felt-muted">Starts at your first trade</span> : <span className={tone(market)}>{signedPercent(market)}</span>}
-        </Figure>
-      </div>
-      {!loading && slices.length > 0 && <Slices slices={slices} cash={account.cash} total={value.total} />}
+      </dl>
       {!loading && value.unpriced.length > 0 && (
-        <p className="text-sm text-felt-muted">
+        <p className="pb-4 text-sm text-muted-foreground">
           No price right now for {value.unpriced.join(', ')}, so {value.unpriced.length === 1 ? 'it is' : 'they are'} counted at what you paid.
         </p>
       )}
@@ -52,40 +45,32 @@ export function Summary() {
   );
 }
 
-const Blank = () => <Skeleton className="my-1 h-7 w-24 bg-felt-line" />;
+const Figure = ({ label, note, loading, children }: { label: React.ReactNode; note?: string; loading: boolean; children: React.ReactNode }) => (
+  <div>
+    <dt className="text-sm text-muted-foreground">{label}</dt>
+    <dd className="flex flex-wrap items-baseline gap-x-2 font-headline text-xl font-bold tabular-nums sm:text-2xl">
+      {loading ? <Skeleton className="my-1 h-6 w-28" /> : <>{children}{note && <span className="font-body text-sm font-normal tracking-normal text-muted-foreground">{note}</span>}</>}
+    </dd>
+  </div>
+);
 
-function Figure({ label, note, big, children }: { label: React.ReactNode; note?: string; big?: boolean; children: React.ReactNode }) {
+/** Where the money is: one bar, cut by company. */
+export function Slices() {
+  const { account, quotes, value, loading } = useValuation();
+  const slices = Object.entries(account.holdings)
+    .map(([ticker, h]) => ({ name: ticker, worth: h.shares * (quotes[ticker]?.price ?? h.avgCost) }))
+    .sort((a, b) => b.worth - a.worth);
+  if (loading || slices.length === 0) return null;
+  const all = [...slices, { name: 'Cash', worth: account.cash }].filter((s) => s.worth > 0.005);
   return (
-    <div>
-      <p className="text-sm text-felt-muted">{label}</p>
-      <p className={cn('font-headline font-bold tabular-nums', big ? 'text-3xl sm:text-4xl' : 'text-xl sm:text-2xl')}>{children}</p>
-      {note && <p className="text-sm tabular-nums text-felt-muted">{note}</p>}
-    </div>
-  );
-}
-
-/** Where the money is. The slices slide after a trade, so its size is easy to see. */
-function Slices({ slices, cash, total }: { slices: { name: string; worth: number }[]; cash: number; total: number }) {
-  const all = [...slices, { name: 'Cash', worth: cash }].filter((s) => s.worth > 0.005);
-  return (
-    <div>
-      <div className="flex h-5 gap-0.5 overflow-hidden rounded-sm" aria-hidden>
-        {all.map((s, i) => (
-          <motion.div
-            key={s.name}
-            initial={{ width: 0 }}
-            animate={{ width: percent(s.worth / total, 3) }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className={s.name === 'Cash' ? 'bg-felt-line' : 'bg-felt-foreground'}
-            style={s.name === 'Cash' ? undefined : { opacity: Math.max(0.35, 1 - i * 0.14) }}
-          />
-        ))}
-      </div>
-      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        {all.map((s) => (
-          <li key={s.name} className="tabular-nums"><span className="font-medium">{s.name}</span> <span className="text-felt-muted">{percent(s.worth / total, 0)}</span></li>
-        ))}
-      </ul>
-    </div>
+    <ul className="flex gap-px" aria-label="Where your money is">
+      {all.map((s) => (
+        <li key={s.name} className="min-w-10 text-sm leading-tight" style={{ flexGrow: s.worth, flexBasis: 0 }}>
+          <span aria-hidden className={cn('mb-2 block h-3', s.name === 'Cash' ? 'bg-muted' : 'bg-foreground')} />
+          <span className="block truncate font-semibold">{s.name}</span>
+          <span className="block tabular-nums text-muted-foreground">{percent(s.worth / value.total, 0)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
