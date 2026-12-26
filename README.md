@@ -1,84 +1,53 @@
-# StockWise AI 🚀
+# StockWise AI
 
-**An AI-Powered Stock Analysis and Paper Trading Platform built with Next.js and Genkit.**
+A practice-trading coach for people who are new to the stock market. You get $10,000 of pretend money, buy real companies at real prices, and write down why. StockWise explains what each choice means in plain words and shows whether you did better than simply buying the whole market.
 
-<img width="1904" height="921" alt="image" src="https://github.com/user-attachments/assets/88e106b4-81cd-4f39-a5d2-a7f76eff4cb2" />
+**Live demo:** https://stock-vision-ai-jxr3.vercel.app
 
+StockWise doesn't predict prices or tell you what to buy. It is for learning and is not financial advice.
 
-## It's Live : https://stock-vision-ai-jxr3.vercel.app/
+## What it does
 
+- **Practice:** buy and sell 23 large US companies and an S&P 500 fund, in any dollar amount. Every trade needs a reason.
+- **Feedback on each trade:** how much of your money is in one stock, how far it usually swings, and whether you are chasing a price that just jumped. This is arithmetic on real prices, so it works without AI.
+- **Coach:** optional AI answers to beginner questions, and a second opinion on your reasoning. "What could I lose?" shows a stock's real worst day, month and fall over the past two years.
+- **Learn:** seven short lessons with a question each, and a list of market words. The same meanings open when you tap a word on other pages.
+- **Portfolio:** holdings, trade history with your reasons, and your result next to the S&P 500 fund since your first trade.
+- **Charts:** moving averages, RSI and MACD, each with a sentence on what it says today.
+- **Alerts:** a message when a stock reaches your price, while StockWise is open in a tab.
 
-StockWise AI is a modern, web-based platform designed to provide users with powerful tools for stock market analysis and virtual trading. It leverages generative AI to offer predictive insights, risk management recommendations, and real-time market sentiment analysis, all within a sleek and intuitive user interface.
+## How it works
 
----
+| Part | Where | Notes |
+| --- | --- | --- |
+| Prices | `src/lib/market/yahoo.ts` | Checks the shape of every answer, skips gaps, and shows "not available" instead of $0.00. Answers are cached for 1 to 60 minutes, and each price shows its time. |
+| Trading rules | `src/lib/portfolio.ts` | Pure functions: average cost, realized gain, refusing bad orders. |
+| Trade feedback | `src/lib/feedback.ts` | Rules of thumb with fixed limits at the top of the file. |
+| Indicators | `src/lib/indicators.ts` | RSI (Wilder), MACD, moving averages and drawdown, written from their formulas. |
+| AI coach | `src/ai/coach.ts`, `src/app/api/coach` | Gemini through Genkit, with a fixed answer format. The key stays on the server. |
+| AI limit | `src/ai/quota.ts` | A daily limit per visitor and for everyone together. |
+| Saved data | `src/components/account-provider.tsx` | Kept in the browser and checked when it loads. |
 
-## ✨ Features
+## Known limits
 
-- **Interactive Dashboard**: A central hub featuring a real-time stock chart, portfolio overview, and a quick-access paper trading widget.
-- **Explore Page**: Discover trending stocks, including top daily gainers and losers, most active stocks, and the latest market news driving stock performance.
-- **AI-Powered Toolkit**:
-    - **Price Forecast**: Get 7-day stock price predictions with trend analysis and confidence scores.
-    - **Risk Management**: Receive AI-generated stop-loss and take-profit recommendations based on volatility and market sentiment.
-    - **Market Sentiment**: Analyze real-time sentiment from financial news and social media to gauge the market's mood.
-- **Paper Trading**: Simulate buying and selling stocks with a virtual portfolio to practice trading strategies without any real-world risk.
-- **Custom Watchlist**: Keep track of your favorite stocks and set up price alerts.
-- **Responsive Design**: A clean, modern interface that works seamlessly on both desktop and mobile devices.
+- Prices come from the endpoint behind Yahoo Finance's charts. It needs no key, but it is unofficial and can change or stop. A public product would need a licensed feed. Only `yahoo.ts` would change.
+- Portfolios live in one browser. Using them on several devices would need sign-in and a database.
+- The AI limit counts in memory and in a cookie, so it stops casual overuse, not a determined person. Set a hard limit on the Google project too.
 
----
+## Run it
 
-## 🛠️ Tech Stack
+You need Node.js 20 or later.
 
-- **Framework**: [Next.js](https://nextjs.org/) (App Router)
-- **AI/Generative**: [Google AI & Genkit](https://firebase.google.com/docs/genkit)
-- **UI Components**: [ShadCN UI](https://ui.shadcn.com/)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com/)
-- **Charting**: [Recharts](https://recharts.org/)
-- **Icons**: [Lucide React](https://lucide.dev/)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
+```sh
+git clone https://github.com/FANTRASTIC/StockVision-AI-.git
+cd StockVision-AI-
+npm install
+cp .env.example .env.local   # optional: add a Gemini key to switch on the AI coach
+npm run dev                  # http://localhost:9002
+```
 
----
+`npm run check` runs the linter, the type check and the tests.
 
-## 🚀 Getting Started
+## Built with
 
-Follow these instructions to get a local copy up and running for development and testing purposes.
-
-### Prerequisites
-
-- [Node.js](https://nodejs.org/en) (version 18.x or later recommended)
-- `npm` or a compatible package manager
-
-### Installation
-
-1.  **Clone the repository:**
-    ```sh
-    git clone https://github.com/your-username/stockwise-ai.git
-    cd stockwise-ai
-    ```
-
-2.  **Install dependencies:**
-    ```sh
-    npm install
-    ```
-
-3.  **Set up environment variables:**
-    Create a `.env.local` file in the root of your project and add your Google AI API key. You can get a key from [Google AI Studio](https://aistudio.google.com/app/apikey).
-    ```env
-    GEMINI_API_KEY=YOUR_API_KEY_HERE
-    ```
-
-4.  **Run the development server:**
-    ```sh
-    npm run dev
-    ```
-
-Open [http://localhost:9002](http://localhost:9002) in your browser to see the application.
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE.md](LICENSE.md) file for details.
-
----
-
-*This project was bootstrapped with Firebase Studio.*
+Next.js (App Router), React, TypeScript, Tailwind CSS, Radix UI, Recharts, Zod, Genkit with Gemini, and Vitest. It began as a Firebase Studio prototype.
