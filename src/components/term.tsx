@@ -8,11 +8,11 @@ export function Term({ k, children }: { k: TermKey; children?: React.ReactNode }
   const [name, meaning] = GLOSSARY[k];
   return (
     <Popover>
-      <PopoverTrigger className="rounded-sm text-left underline decoration-muted-foreground/60 decoration-dotted underline-offset-4 hover:decoration-foreground">
+      <PopoverTrigger className="rounded-sm text-left underline decoration-current decoration-dotted underline-offset-4">
         {children ?? name}
       </PopoverTrigger>
       <PopoverContent className="text-sm">
-        <p className="font-medium">{name}</p>
+        <p className="font-headline text-base font-bold">{name}</p>
         <p className="mt-1 text-muted-foreground">{meaning}</p>
       </PopoverContent>
     </Popover>

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { PageTitle } from '@/components/app-shell';
+import { Skeleton } from '@/components/motion';
 import { axisPrice } from '@/components/price-chart';
 import { StockSelect } from '@/components/stock-select';
 import { Term } from '@/components/term';
@@ -43,7 +44,7 @@ export default function ChartsPage() {
       {error ? (
         <div className="space-y-3 text-muted-foreground"><p>{error}</p><Button size="sm" variant="outline" onClick={retry}>Try again</Button></div>
       ) : !last || loading ? (
-        <p className="text-muted-foreground">Loading a year of prices…</p>
+        <><span className="sr-only">Loading a year of prices</span>{[0, 1, 2].map((i) => <Skeleton key={i} className="h-80 w-full" />)}</>
       ) : (
         <>
           <Indicator
@@ -116,7 +117,7 @@ function Indicator({ title, says, rows, lines, domain, ticks, marks = [], format
   return (
     <Card>
       <CardHeader className="p-4 sm:p-6">
-        <h2 className="font-headline text-lg font-semibold">{title}</h2>
+        <h2 className="font-headline text-xl font-bold">{title}</h2>
         <p className="text-sm">{says}</p>
         {lines.length > 1 && (
           <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">

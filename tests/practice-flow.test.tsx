@@ -4,15 +4,18 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import AlertsPage from '@/app/alerts/page';
 import CoachPage from '@/app/coach/page';
-import LearnPage from '@/app/learn/page';
 import PortfolioPage from '@/app/portfolio/page';
 import { AccountProvider } from '@/components/account-provider';
+import { Deck } from '@/components/learn/deck';
 import { Practice } from '@/components/practice';
+import { getLesson } from '@/lib/learn';
 import { Toaster } from '@/components/ui/toaster';
 
+const { replace } = vi.hoisted(() => ({ replace: vi.fn() }));
+
 vi.mock('next/navigation', () => ({
-  useSearchParams: () => new URLSearchParams('stock=AAPL'),
-  useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(window.location.search),
+  useRouter: () => ({ replace }),
   usePathname: () => '/',
 }));
 
@@ -23,6 +26,9 @@ beforeEach(() => {
   price = 200;
   ai = false;
   localStorage.clear();
+  replace.mockClear();
+  window.history.replaceState(null, '', '/');
+  window.matchMedia = ((media: string) => ({ matches: false, media, addEventListener() {}, removeEventListener() {} })) as never;
   vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
   Element.prototype.hasPointerCapture ??= () => false;
   Element.prototype.scrollIntoView ??= () => {};
@@ -62,7 +68,7 @@ async function buy(amount: string) {
 
 it('a buy is saved, explained and shown in the portfolio', async () => {
   const { unmount } = show(<Practice />);
-  expect(await screen.findByText(/New here/)).toBeTruthy();
+  expect(await screen.findByText(/before it costs you anything/)).toBeTruthy();
   await buy('4000');
   expect(await screen.findByText('You bought 20 AAPL')).toBeTruthy();
   expect(screen.getByText('40% of your money is in Apple')).toBeTruthy();
@@ -71,7 +77,7 @@ it('a buy is saved, explained and shown in the portfolio', async () => {
 
   price = 220;
   show(<PortfolioPage />);
-  expect(await screen.findByText('$10,400.00')).toBeTruthy();
+  expect((await screen.findAllByText('$10,400.00')).length).toBeGreaterThan(0);
   expect(screen.getAllByText('+$400.00').length).toBeGreaterThan(0);
   expect(screen.getByText('“Services revenue keeps growing”')).toBeTruthy();
 });
@@ -91,14 +97,42 @@ it('without prices it says so, never shows $0.00 and blocks trading', async () =
   expect(screen.getByRole('button', { name: 'Buy with practice money' })).toHaveProperty('disabled', true);
 });
 
-it('a finished lesson is remembered', async () => {
+it('any stock can be found and chosen without leaving the page', async () => {
   const user = userEvent.setup();
-  show(<LearnPage />);
-  await user.click(await screen.findByRole('button', { name: '$10 in cash' }));
-  expect(screen.getByText('Not quite.')).toBeTruthy();
+  show(<Practice />);
+  expect(screen.queryByRole('button', { name: /Boeing/ })).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Energy and machines' }));
+  expect(await screen.findByRole('button', { name: /Boeing/ })).toBeTruthy();
+  await user.type(screen.getByRole('searchbox'), 'cola');
+  await user.click(await screen.findByRole('button', { name: /Coca-Cola/ }));
+  expect(replace).toHaveBeenCalledWith('/?stock=KO', { scroll: false });
+});
+
+it('a sentence opening alone is not a reason', async () => {
+  const user = userEvent.setup();
+  show(<Practice />);
+  await screen.findAllByText('$200.00');
+  await user.click(screen.getByRole('button', { name: 'More people will buy its…' }));
+  await user.click(screen.getByRole('button', { name: 'Buy with practice money' }));
+  expect((await screen.findByRole('alert')).textContent).toMatch(/Finish the sentence/);
+  expect(localStorage.getItem('stockwise.account')).toBeNull();
+});
+
+it('a deck is played with buttons or arrow keys and finishes on the right answer', async () => {
+  const user = userEvent.setup();
+  const lesson = getLesson('what-is-a-stock')!;
+  show(<Deck lesson={lesson} />);
+  await user.click(screen.getByRole('button', { name: 'Next' }));
+  expect(await screen.findByRole('group', { name: 'Card 2 of 6' })).toBeTruthy();
+  for (let i = 3; i <= lesson.cards.length; i++) {
+    await user.keyboard('{ArrowRight}');
+    expect(await screen.findByRole('group', { name: `Card ${i} of 6` })).toBeTruthy();
+  }
+  await user.click(screen.getByRole('button', { name: '$10 in cash' }));
+  expect(await screen.findByText('Not quite.')).toBeTruthy();
   expect(localStorage.getItem('stockwise.account')).toBeNull();
   await user.click(screen.getByRole('button', { name: 'A $10 gain on paper' }));
-  expect(screen.getByText('Right.')).toBeTruthy();
+  expect(await screen.findByText('Deck finished')).toBeTruthy();
   expect(saved().lessonsDone).toEqual(['what-is-a-stock']);
 });
 

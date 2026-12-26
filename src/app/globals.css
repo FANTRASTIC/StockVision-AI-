@@ -2,32 +2,41 @@
 @tailwind components;
 @tailwind utilities;
 
+/* One direction: "paper" trading as printed paper on a green card table.
+   Paper for reading and trading, felt for play, marigold only for "you are here" and rewards. */
 @layer base {
-  .dark {
-    color-scheme: dark;
-    --background: 210 20% 7%;
-    --foreground: 210 20% 95%;
-    --card: 210 18% 10%;
-    --card-foreground: 210 20% 95%;
-    --popover: 210 18% 12%;
-    --popover-foreground: 210 20% 95%;
-    --primary: 150 60% 50%;
-    --primary-foreground: 150 60% 7%;
-    --secondary: 210 14% 20%;
-    --secondary-foreground: 210 20% 95%;
-    --muted: 210 15% 15%;
-    --muted-foreground: 210 12% 68%;
-    --accent: 210 15% 17%;
-    --accent-foreground: 210 20% 95%;
-    --destructive: 2 65% 45%;
+  :root {
+    color-scheme: light;
+    --background: 90 14% 93%;
+    --foreground: 160 35% 10%;
+    --card: 80 30% 99%;
+    --card-foreground: 160 35% 10%;
+    --popover: 80 30% 99%;
+    --popover-foreground: 160 35% 10%;
+    --primary: 161 52% 19%;
+    --primary-foreground: 80 30% 97%;
+    --secondary: 95 16% 86%;
+    --secondary-foreground: 160 35% 10%;
+    --muted: 92 14% 89%;
+    --muted-foreground: 155 12% 32%;
+    --accent: 92 14% 89%;
+    --accent-foreground: 160 35% 10%;
+    --destructive: 8 68% 40%;
     --destructive-foreground: 0 0% 100%;
-    --border: 210 14% 20%;
-    --input: 210 14% 26%;
-    --ring: 150 60% 50%;
-    --radius: 0.5rem;
-    --up: 150 60% 55%;
-    --down: 4 85% 70%;
-    --warn: 40 90% 62%;
+    --border: 100 11% 79%;
+    --input: 105 9% 62%;
+    --ring: 161 52% 19%;
+    --radius: 0.625rem;
+    --felt: 161 48% 16%;
+    --felt-line: 158 32% 27%;
+    --felt-foreground: 85 26% 94%;
+    --felt-muted: 120 14% 76%;
+    --felt-up: 145 55% 72%;
+    --felt-down: 12 92% 80%;
+    --marigold: 42 90% 57%;
+    --up: 156 68% 25%;
+    --down: 8 72% 41%;
+    --warn: 30 92% 31%;
   }
 
   * {
@@ -36,5 +45,24 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+
+  :focus-visible {
+    outline: 3px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  .bg-felt :focus-visible {
+    outline-color: hsl(var(--marigold));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

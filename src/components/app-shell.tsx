@@ -3,92 +3,106 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { Bell, BookOpen, ChartLine, Compass, Home, Menu, MessageCircleQuestion, Wallet } from 'lucide-react';
-import { Icons } from './icons';
-import { StockSearch } from './stock-search';
-import { Button } from './ui/button';
+import { Bell, CardsThree, ChartLine, ChatCircleText, DotsThree, HandCoins, Info, Wallet } from '@phosphor-icons/react';
+import { Logo } from './icons';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from './ui/sheet';
 import { cn } from '@/lib/utils';
 
-const NAV = [
-  { href: '/', label: 'Practice', icon: Home },
-  { href: '/learn', label: 'Learn', icon: BookOpen },
-  { href: '/coach', label: 'Coach', icon: MessageCircleQuestion },
+const MAIN = [
+  { href: '/', label: 'Practice', icon: HandCoins },
+  { href: '/learn', label: 'Learn', icon: CardsThree },
+  { href: '/coach', label: 'Coach', icon: ChatCircleText },
   { href: '/portfolio', label: 'Portfolio', icon: Wallet },
-  { href: '/explore', label: 'Explore', icon: Compass },
+];
+const MORE = [
   { href: '/charts', label: 'Charts', icon: ChartLine },
   { href: '/alerts', label: 'Alerts', icon: Bell },
+  { href: '/about', label: 'How it works', icon: Info },
 ];
 
-function Nav({ onNavigate }: { onNavigate?: () => void }) {
-  const path = usePathname();
-  return (
-    <nav aria-label="Main" className="space-y-1">
-      {NAV.map(({ href, label, icon: Icon }) => (
-        <Link
-          key={href}
-          href={href}
-          onClick={onNavigate}
-          aria-current={path === href ? 'page' : undefined}
-          className={cn(
-            'flex items-center gap-3 rounded-md px-3 py-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground',
-            path === href && 'bg-muted font-medium text-foreground',
-          )}
-        >
-          <Icon className="h-4 w-4" aria-hidden />
-          {label}
-        </Link>
-      ))}
-    </nav>
-  );
-}
-
-const Brand = () => (
-  <Link href="/" className="flex items-center gap-2 font-headline text-lg font-semibold">
-    <Icons.logo className="h-6 w-6 text-primary" aria-hidden />
-    StockWise AI
-  </Link>
-);
+const isCurrent = (path: string, href: string) => (href === '/' ? path === '/' : path.startsWith(href));
 
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const [open, setOpen] = useState(false);
+  const path = usePathname();
+  const [more, setMore] = useState(false);
+
   return (
-    <div className="min-h-svh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-svh flex-col gap-6 border-r p-4 lg:flex">
-        <Brand />
-        <Nav />
-      </aside>
-      <div className="flex min-h-svh min-w-0 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur sm:px-6">
-          <Sheet open={open} onOpenChange={setOpen}>
-            <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">
-                <Menu className="h-5 w-5" />
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="left" className="w-64 space-y-6 p-4">
-              <SheetTitle className="sr-only">Menu</SheetTitle>
-              <SheetDescription className="sr-only">Pages in StockWise AI</SheetDescription>
-              <Brand />
-              <Nav onNavigate={() => setOpen(false)} />
-            </SheetContent>
-          </Sheet>
-          <StockSearch />
-        </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 p-4 sm:p-6">{children}</main>
-        <footer className="border-t px-4 py-4 text-xs text-muted-foreground sm:px-6">
-          Practice money only. Prices can be delayed. StockWise AI is for learning and is not financial advice.
-        </footer>
-      </div>
+    <div className="flex min-h-svh flex-col">
+      <a href="#content" className="sr-only z-50 rounded-md bg-card px-4 py-2 focus:not-sr-only focus:absolute focus:left-4 focus:top-3">
+        Skip to content
+      </a>
+      <header className="bg-felt text-felt-foreground">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-6 px-4 sm:h-16 sm:px-6">
+          <Link href="/" className="flex shrink-0 items-center gap-2 font-headline text-xl font-bold">
+            <Logo className="h-8 w-8" />
+            StockWise
+          </Link>
+          <nav aria-label="Main" className="hidden h-full md:flex">
+            {[...MAIN, ...MORE].map(({ href, label }) => (
+              <Link
+                key={href}
+                href={href}
+                aria-current={isCurrent(path, href) ? 'page' : undefined}
+                className={cn(
+                  'flex h-full items-center border-b-4 border-t-4 border-transparent px-3 text-sm font-medium text-felt-muted transition-colors hover:text-felt-foreground',
+                  isCurrent(path, href) && 'border-b-marigold text-felt-foreground',
+                )}
+              >
+                {label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </header>
+
+      <main id="content" className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-6 sm:px-6 sm:py-8">{children}</main>
+
+      <footer className="mb-16 border-t md:mb-0">
+        <p className="mx-auto max-w-6xl px-4 py-5 text-sm text-muted-foreground sm:px-6">
+          Practice money only, and prices can be delayed. StockWise is for learning and is not financial advice.{' '}
+          <Link href="/about" className="text-foreground underline underline-offset-4">How it works</Link>
+        </p>
+      </footer>
+
+      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 bg-felt pb-[env(safe-area-inset-bottom)] text-felt-muted md:hidden">
+        {MAIN.map(({ href, label, icon: Icon }) => (
+          <Link key={href} href={href} aria-current={isCurrent(path, href) ? 'page' : undefined} className={cn(TAB, isCurrent(path, href) && TAB_ON)}>
+            <Icon size={22} weight={isCurrent(path, href) ? 'fill' : 'regular'} aria-hidden />
+            {label}
+          </Link>
+        ))}
+        <Sheet open={more} onOpenChange={setMore}>
+          <SheetTrigger className={cn(TAB, MORE.some((m) => isCurrent(path, m.href)) && TAB_ON)}>
+            <DotsThree size={22} weight="bold" aria-hidden />
+            More
+          </SheetTrigger>
+          <SheetContent side="bottom" className="p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <SheetTitle className="font-headline">More</SheetTitle>
+            <SheetDescription className="sr-only">Other pages in StockWise</SheetDescription>
+            <ul className="mt-3">
+              {MORE.map(({ href, label, icon: Icon }) => (
+                <li key={href}>
+                  <Link href={href} onClick={() => setMore(false)} className="flex items-center gap-3 rounded-md px-2 py-3 hover:bg-muted">
+                    <Icon size={22} aria-hidden /> {label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </SheetContent>
+        </Sheet>
+      </nav>
     </div>
   );
 }
 
+const TAB = 'flex flex-col items-center gap-0.5 border-t-4 border-transparent pb-2 pt-1.5 text-xs font-medium';
+const TAB_ON = 'border-t-marigold text-felt-foreground';
+
 export function PageTitle({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
     <div>
-      <h1 className="font-headline text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
-      {children && <p className="mt-1 max-w-2xl text-muted-foreground">{children}</p>}
+      <h1 className="text-balance font-headline text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+      {children && <p className="mt-2 max-w-2xl text-lg text-muted-foreground">{children}</p>}
     </div>
   );
 }

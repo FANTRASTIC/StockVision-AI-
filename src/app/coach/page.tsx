@@ -1,8 +1,10 @@
 'use client';
 
 import { useId, useState } from 'react';
+import { motion } from 'motion/react';
 import { PageTitle } from '@/components/app-shell';
 import { CoachAnswer } from '@/components/coach-answer';
+import { Skeleton } from '@/components/motion';
 import { StockSelect } from '@/components/stock-select';
 import { Term } from '@/components/term';
 import { Button } from '@/components/ui/button';
@@ -50,7 +52,7 @@ function LossChecker() {
   return (
     <Card>
       <CardHeader className="p-4 sm:p-6">
-        <CardTitle className="font-headline text-lg">What could I lose?</CardTitle>
+        <CardTitle className="font-headline text-xl font-bold">What could I lose?</CardTitle>
         <p className="text-sm text-muted-foreground">What your money would have gone through in the past two years.</p>
       </CardHeader>
       <CardContent className="space-y-4 p-4 pt-0 sm:p-6 sm:pt-0">
@@ -64,16 +66,22 @@ function LossChecker() {
         {error ? (
           <div className="space-y-3 text-sm text-muted-foreground"><p>{error}</p><Button size="sm" variant="outline" onClick={retry}>Try again</Button></div>
         ) : loading ? (
-          <p className="text-sm text-muted-foreground">Reading two years of prices…</p>
+          <div className="space-y-3"><span className="sr-only">Reading two years of prices</span>{rows.map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}</div>
         ) : (
           <>
-            <dl className="divide-y text-sm">
+            <dl className="space-y-4 text-sm">
               {rows.map((row, i) => (
-                <div key={i} className="flex items-baseline justify-between gap-4 py-2.5">
-                  <dt className="text-muted-foreground">{row.label}</dt>
-                  <dd className="shrink-0 tabular-nums">
-                    <span className="font-medium text-down">{money(-dollars * row.fall)}</span> <span className="text-muted-foreground">({percent(row.fall, 1)})</span>
-                  </dd>
+                <div key={i}>
+                  <div className="flex items-baseline justify-between gap-4">
+                    <dt>{row.label}</dt>
+                    <dd className="shrink-0 tabular-nums">
+                      <span className="font-semibold text-down">{money(-dollars * row.fall)}</span> <span className="text-muted-foreground">({percent(row.fall, 1)})</span>
+                    </dd>
+                  </div>
+                  {/* The dark part is what would have been left. */}
+                  <div className="mt-1.5 h-2.5 overflow-hidden rounded-sm bg-down/25" aria-hidden>
+                    <motion.div className="h-full bg-primary" initial={{ width: '100%' }} animate={{ width: percent(1 - row.fall, 2) }} transition={{ duration: 0.7, delay: i * 0.1 }} />
+                  </div>
                 </div>
               ))}
             </dl>
@@ -104,7 +112,7 @@ function AskCoach() {
   return (
     <Card>
       <CardHeader className="p-4 sm:p-6">
-        <CardTitle className="font-headline text-lg">Ask a question</CardTitle>
+        <CardTitle className="font-headline text-xl font-bold">Ask a question</CardTitle>
         <p className="text-sm text-muted-foreground">
           {status === null
             ? 'Checking the coach…'
@@ -121,7 +129,7 @@ function AskCoach() {
           <Textarea id={id} rows={3} minLength={3} maxLength={300} required value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Ask about anything you don’t understand" />
           <div className="flex flex-wrap gap-2">
             {EXAMPLES.map((q) => (
-              <button key={q} type="button" onClick={() => setQuestion(q)} className="rounded-full border px-3 py-1.5 text-left text-xs text-muted-foreground hover:bg-muted hover:text-foreground">{q}</button>
+              <button key={q} type="button" onClick={() => setQuestion(q)} className="rounded-md border border-input px-2.5 py-1.5 text-left text-xs hover:bg-muted">{q}</button>
             ))}
           </div>
           <Button type="submit" disabled={loading || status === null}>{loading ? 'Thinking…' : aiOn ? 'Ask the AI coach' : 'Look it up'}</Button>

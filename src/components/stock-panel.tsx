@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import { Star } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Star } from '@phosphor-icons/react';
 import { useAccount } from './account-provider';
+import { Counting, Skeleton } from './motion';
 import { PriceChart } from './price-chart';
 import { Term } from './term';
 import { Button } from './ui/button';
@@ -46,13 +48,13 @@ export function StockPanel({ stock, quote, loading }: { stock: Stock; quote?: Qu
       <CardHeader className="p-4 sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="font-headline text-lg font-semibold">
+            <h2 className="font-headline text-2xl font-bold">
               {stock.name} <span className="font-normal text-muted-foreground">{stock.ticker}</span>
             </h2>
             <p className="text-sm text-muted-foreground">{stock.about}</p>
           </div>
           <Button variant="outline" size="sm" onClick={toggleWatch} disabled={!ready} aria-pressed={watched}>
-            <Star className={cn('h-4 w-4', watched && 'fill-primary text-primary')} aria-hidden />
+            <Star size={18} weight={watched ? 'fill' : 'regular'} aria-hidden />
             {watched ? 'Watching' : 'Watch'}
           </Button>
         </div>
@@ -60,7 +62,7 @@ export function StockPanel({ stock, quote, loading }: { stock: Stock; quote?: Qu
           {quote ? (
             <>
               <p className="flex flex-wrap items-baseline gap-x-3">
-                <span className="text-3xl font-semibold tabular-nums">{money(quote.price)}</span>
+                <Counting key={stock.ticker} value={quote.price} format={money} className="font-headline text-4xl font-bold tabular-nums" />
                 <span className={cn('font-medium tabular-nums', quote.change >= 0 ? 'text-up' : 'text-down')}>
                   {signedMoney(quote.change)} ({signedPercent(quote.changePercent)})
                 </span>
@@ -68,16 +70,21 @@ export function StockPanel({ stock, quote, loading }: { stock: Stock; quote?: Qu
               <p className="mt-1 text-xs text-muted-foreground">Last price {marketTime(quote.asOf)}, compared with the previous close.</p>
             </>
           ) : (
-            <p className="text-muted-foreground">{loading ? 'Getting the latest price…' : 'The price isn’t available right now.'}</p>
+            loading ? (
+              <><span className="sr-only">Getting the latest price</span><Skeleton className="h-9 w-40" /><Skeleton className="mt-2 h-4 w-60" /></>
+            ) : (
+              <p className="text-muted-foreground">The price isn’t available right now.</p>
+            )
           )}
         </div>
       </CardHeader>
       <CardContent className="space-y-4 p-4 pt-0 sm:p-6 sm:pt-0">
         <div className="flex flex-wrap gap-1" role="group" aria-label="Time range">
           {RANGES.map((r) => (
-            <Button key={r} size="sm" variant={r === range ? 'secondary' : 'ghost'} aria-pressed={r === range} onClick={() => setRange(r)} className="px-3">
-              {r}
-            </Button>
+            <button key={r} type="button" aria-pressed={r === range} onClick={() => setRange(r)} className="relative rounded-md px-3 py-2 text-sm font-medium">
+              {r === range && <motion.span layoutId="chart-range" className="absolute inset-0 rounded-md bg-secondary" transition={{ duration: 0.2 }} />}
+              <span className="relative">{r}</span>
+            </button>
           ))}
         </div>
         {history.error ? (
@@ -86,7 +93,7 @@ export function StockPanel({ stock, quote, loading }: { stock: Stock; quote?: Qu
             <Button variant="outline" size="sm" onClick={history.retry}>Try again</Button>
           </div>
         ) : history.points.length === 0 ? (
-          <div className="flex h-64 items-center justify-center text-muted-foreground sm:h-80">Loading the chart…</div>
+          <div className="h-[18.25rem] sm:h-[22.25rem]"><span className="sr-only">Loading the chart</span><Skeleton className="h-full w-full" /></div>
         ) : (
           <div className={cn('transition-opacity', history.loading && 'opacity-50')}>
             {moved !== null && (
@@ -96,7 +103,12 @@ export function StockPanel({ stock, quote, loading }: { stock: Stock; quote?: Qu
                 <span className="text-muted-foreground">{RANGE_WORDS[range]}</span>
               </p>
             )}
-            <PriceChart points={history.points} range={range} label={`${stock.name} price ${RANGE_WORDS[range]}`} />
+            <AnimatePresence mode="wait" initial={false}>
+              {/* Drawn from left to right, the way time runs. */}
+              <motion.div key={`${stock.ticker}-${history.points[0].t}-${history.points.length}`} initial={{ clipPath: 'inset(0 100% 0 0)' }} animate={{ clipPath: 'inset(0 0% 0 0)' }} transition={{ duration: 0.6 }}>
+                <PriceChart points={history.points} range={range} label={`${stock.name} price ${RANGE_WORDS[range]}`} />
+              </motion.div>
+            </AnimatePresence>
           </div>
         )}
         {quote && <Stats quote={quote} />}
@@ -107,7 +119,7 @@ export function StockPanel({ stock, quote, loading }: { stock: Stock; quote?: Qu
 
 function Stats({ quote }: { quote: Quote }) {
   const range = (low: number | null, high: number | null) =>
-    low === null || high === null ? 'Not available' : `${money(low)} – ${money(high)}`;
+    low === null || high === null ? 'Not available' : `${money(low)} to ${money(high)}`;
   return (
     <dl className="grid grid-cols-2 gap-x-6 gap-y-3 border-t pt-4 text-sm sm:grid-cols-4">
       <div><dt className="text-muted-foreground"><Term k="close" /></dt><dd className="tabular-nums">{money(quote.previousClose)}</dd></div>

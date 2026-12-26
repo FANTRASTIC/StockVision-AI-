@@ -8,10 +8,10 @@ StockWise doesn't predict prices or tell you what to buy. It is for learning and
 
 ## What it does
 
-- **Practice:** buy and sell 23 large US companies and an S&P 500 fund, in any dollar amount. Every trade needs a reason.
+- **Practice:** find a company by name or by kind, then buy and sell 23 large US companies and an S&P 500 fund, in any dollar amount. Every trade needs a reason.
 - **Feedback on each trade:** how much of your money is in one stock, how far it usually swings, and whether you are chasing a price that just jumped. This is arithmetic on real prices, so it works without AI.
 - **Coach:** optional AI answers to beginner questions, and a second opinion on your reasoning. "What could I lose?" shows a stock's real worst day, month and fall over the past two years.
-- **Learn:** seven short lessons with a question each, and a list of market words. The same meanings open when you tap a word on other pages.
+- **Learn:** seven card decks to play by tap, swipe or arrow key: turn a card for a word, guess the bigger move, drag a loss to see the rise that wins it back. The same word meanings open when you tap a term on other pages.
 - **Portfolio:** holdings, trade history with your reasons, and your result next to the S&P 500 fund since your first trade.
 - **Charts:** moving averages, RSI and MACD, each with a sentence on what it says today.
 - **Alerts:** a message when a stock reaches your price, while StockWise is open in a tab.
@@ -50,4 +50,4 @@ npm run dev                  # http://localhost:9002
 
 ## Built with
 
-Next.js (App Router), React, TypeScript, Tailwind CSS, Radix UI, Recharts, Zod, Genkit with Gemini, and Vitest. It began as a Firebase Studio prototype.
+Next.js (App Router), React, TypeScript, Tailwind CSS, Radix UI, Motion, Recharts, Zod, Genkit with Gemini, and Vitest. It began as a Firebase Studio prototype.

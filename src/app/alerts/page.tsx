@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Trash } from '@phosphor-icons/react';
 import { useAccount } from '@/components/account-provider';
 import { PageTitle } from '@/components/app-shell';
 import { StockSelect } from '@/components/stock-select';
@@ -51,13 +51,13 @@ export default function AlertsPage() {
       {ready && account.alerts.length === 0 && <p className="text-sm text-muted-foreground">You have no alerts yet.</p>}
       <ul className="space-y-2">
         {account.alerts.map((a) => (
-          <li key={a.id} className="flex items-center justify-between gap-3 rounded-lg border p-4 text-sm">
+          <li key={a.id} className="flex items-center justify-between gap-3 rounded-lg border bg-card p-4 text-sm">
             <div>
               <p className="font-medium">{getStock(a.ticker)?.name} {a.direction} {money(a.price)}</p>
               <p className="text-muted-foreground">{a.triggered ? `Reached: ${money(a.triggered.price)} on ${marketTime(a.triggered.at)}` : 'Waiting'}</p>
             </div>
             <Button variant="ghost" size="icon" aria-label={`Remove the ${a.ticker} alert at ${money(a.price)}`} onClick={() => update((acc) => ({ ...acc, alerts: acc.alerts.filter((x) => x.id !== a.id) }))}>
-              <Trash2 className="h-4 w-4" />
+              <Trash size={18} />
             </Button>
           </li>
         ))}

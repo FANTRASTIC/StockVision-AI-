@@ -24,7 +24,7 @@ export default function PortfolioPage() {
       <PageTitle title="Your portfolio">What you own, how it’s doing, and why you bought it.</PageTitle>
       <Summary />
       <Card>
-        <CardHeader className="p-4 sm:p-6"><CardTitle className="font-headline text-lg">What you own</CardTitle></CardHeader>
+        <CardHeader className="p-4 sm:p-6"><CardTitle className="font-headline text-xl font-bold">What you own</CardTitle></CardHeader>
         <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
           {holdings.length === 0 ? (
             <Empty>{loading ? 'Loading your portfolio…' : 'You only have cash so far. Your first practice trade will show up here.'}</Empty>
@@ -58,7 +58,7 @@ export default function PortfolioPage() {
                       </TableCell>
                       <TableCell className="hidden text-right tabular-nums sm:table-cell">{shareCount(h.shares)}</TableCell>
                       <TableCell className="hidden text-right tabular-nums md:table-cell">{money(h.avgCost)}</TableCell>
-                      <TableCell className="hidden text-right tabular-nums md:table-cell">{price === undefined ? '—' : money(price)}</TableCell>
+                      <TableCell className="hidden text-right tabular-nums md:table-cell">{price === undefined ? 'No price' : money(price)}</TableCell>
                       <TableCell className="hidden text-right tabular-nums sm:table-cell">{percent(worth / value.total, 0)}</TableCell>
                     </TableRow>
                   );
@@ -69,7 +69,7 @@ export default function PortfolioPage() {
         </CardContent>
       </Card>
       <Card>
-        <CardHeader className="p-4 sm:p-6"><CardTitle className="font-headline text-lg">Your trades</CardTitle></CardHeader>
+        <CardHeader className="p-4 sm:p-6"><CardTitle className="font-headline text-xl font-bold">Your trades</CardTitle></CardHeader>
         <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
           {account.trades.length === 0 ? (
             <Empty>Each trade is kept here with your reason, so you can check later whether you were right.</Empty>

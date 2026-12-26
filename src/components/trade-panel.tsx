@@ -1,9 +1,11 @@
 'use client';
 
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
+import { motion } from 'motion/react';
 import { useAccount } from './account-provider';
 import { CoachAnswer } from './coach-answer';
 import { FeedbackList } from './feedback-list';
+import { Rosette } from './icons';
 import { Term } from './term';
 import { Button } from './ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
@@ -21,6 +23,12 @@ import { money, shareCount } from '@/lib/utils';
 
 const QUICK = [100, 500, 1000];
 
+/** Sentence openings that the person has to finish, so the reason stays their own. */
+const STARTERS = {
+  buy: ['More people will buy its ', 'It is growing because ', 'I want to spread my money because '],
+  sell: ['My reason for buying changed: ', 'It became too big a part because ', 'I need the cash for '],
+};
+
 export function TradePanel({ stock, quote }: { stock: Stock; quote?: Quote }) {
   const { account, ready, update } = useAccount();
   const id = useId();
@@ -30,6 +38,7 @@ export function TradePanel({ stock, quote }: { stock: Stock; quote?: Quote }) {
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [placing, setPlacing] = useState(false);
+  const reasonBox = useRef<HTMLTextAreaElement>(null);
   const [done, setDone] = useState<Trade | null>(null);
 
   const held = account.holdings[stock.ticker]?.shares ?? 0;
@@ -63,7 +72,7 @@ export function TradePanel({ stock, quote }: { stock: Stock; quote?: Quote }) {
       const price = quotes[stock.ticker]?.price;
       if (!price) throw new Error('There is no price for this stock right now, so the trade wasn’t made.');
       const order = buildOrder(price);
-      const problem = orderProblem(account, order);
+      const problem = STARTERS[side].includes(reason) ? 'Finish the sentence, so you can check it later.' : orderProblem(account, order);
       if (problem) throw new Error(problem);
 
       const prices = Object.fromEntries(Object.entries(quotes).map(([t, q]) => [t, q.price]));
@@ -90,7 +99,7 @@ export function TradePanel({ stock, quote }: { stock: Stock; quote?: Quote }) {
   return (
     <Card>
       <CardHeader className="p-4 sm:p-6">
-        <CardTitle className="font-headline text-lg">Practice with {stock.name}</CardTitle>
+        <CardTitle className="font-headline text-xl font-bold">Trade {stock.name}</CardTitle>
         <p className="text-sm text-muted-foreground">
           {ready ? `${money(account.cash)} practice cash left` : 'Loading your account…'}
           {held > 0 && ` · you own ${shareCount(held)} shares`}
@@ -143,6 +152,7 @@ export function TradePanel({ stock, quote }: { stock: Stock; quote?: Quote }) {
             <Label htmlFor={`${id}-reason`}>{side === 'buy' ? 'Why are you buying it?' : 'Why are you selling it?'}</Label>
             <Textarea
               id={`${id}-reason`}
+              ref={reasonBox}
               rows={3}
               maxLength={300}
               placeholder={side === 'buy' ? 'For example: more people pay for its service each year' : 'For example: my reason for buying is no longer true'}
@@ -150,6 +160,20 @@ export function TradePanel({ stock, quote }: { stock: Stock; quote?: Quote }) {
               onChange={(e) => setReason(e.target.value)}
               required
             />
+            {reason === '' && (
+              <div className="flex flex-wrap gap-2">
+                {STARTERS[side].map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => { setReason(s); reasonBox.current?.focus(); }}
+                    className="rounded-md border border-input px-2.5 py-1.5 text-left text-xs hover:bg-muted"
+                  >
+                    {s.trim()}…
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
           {error && <p role="alert" className="text-sm text-down">{error}</p>}
@@ -166,17 +190,18 @@ function TradeResult({ trade, stock, onClose }: { trade: Trade; stock: Stock; on
   const { status, answer, error, loading, ask } = useCoach();
   const canAsk = status?.configured && status.remaining > 0;
   return (
-    <Card aria-live="polite">
-      <CardHeader className="p-4 sm:p-6">
-        <CardTitle className="font-headline text-lg">
+    <Card aria-live="polite" className="relative overflow-hidden">
+      <Seal />
+      <CardHeader className="border-b-2 border-dashed p-4 pr-28 sm:p-6 sm:pr-28">
+        <CardTitle className="font-headline text-xl font-bold">
           You {trade.side === 'buy' ? 'bought' : 'sold'} {shareCount(trade.shares)} {stock.ticker}
         </CardTitle>
         <p className="text-sm text-muted-foreground">
           {money(trade.shares * trade.price)} in total, at {money(trade.price)} a share.
         </p>
       </CardHeader>
-      <CardContent className="space-y-5 p-4 pt-0 sm:p-6 sm:pt-0">
-        <FeedbackList items={trade.feedback} />
+      <CardContent className="space-y-5 p-4 sm:p-6">
+        <FeedbackList items={trade.feedback} dealt />
         <p className="text-xs text-muted-foreground">Worked out from real prices and common rules of thumb, not from a prediction.</p>
         {answer && <CoachAnswer answer={answer} />}
         {error && <p role="alert" className="text-sm text-muted-foreground">{error}</p>}
@@ -204,5 +229,20 @@ function TradeResult({ trade, stock, onClose }: { trade: Trade; stock: Stock; on
         </div>
       </CardContent>
     </Card>
+  );
+}
+
+/** Rewards writing the reason down, whatever the trade goes on to do. */
+function Seal() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 1.6, rotate: 0 }}
+      animate={{ opacity: 1, scale: 1, rotate: -12 }}
+      transition={{ delay: 0.25, duration: 0.3, ease: 'easeIn' }}
+      className="absolute right-3 top-3 flex h-20 w-20 items-center justify-center text-warn"
+    >
+      <Rosette petals={14} className="absolute inset-0 h-full w-full [&>circle:last-child]:fill-card" />
+      <span className="relative bg-card px-1 text-center font-headline text-xs font-bold leading-tight">Reason noted</span>
+    </motion.div>
   );
 }

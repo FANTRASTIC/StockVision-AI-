@@ -48,3 +48,35 @@ export function searchStocks(query: string): Stock[] {
     (s) => s.ticker.toLowerCase().startsWith(q) || s.name.toLowerCase().includes(q),
   );
 }
+
+export type GroupId = 'brands' | 'tech' | 'everyday' | 'money' | 'industry' | 'fund';
+
+export type StockGroup = { id: GroupId; label: string; tickers: string[] };
+
+const inSectors = (...sectors: string[]) => STOCKS.filter((s) => sectors.includes(s.sector)).map((s) => s.ticker);
+
+/** Ways to browse. A stock can be in more than one, because people look in different places. */
+export const GROUPS: StockGroup[] = [
+  { id: 'brands', label: 'Brands you know', tickers: ['AAPL', 'MCD', 'NFLX', 'NKE', 'DIS', 'KO', 'AMZN', 'TSLA'] },
+  { id: 'fund', label: 'Whole market', tickers: inSectors(FUND_SECTOR) },
+  { id: 'tech', label: 'Tech and media', tickers: inSectors('Technology', 'Communication') },
+  { id: 'everyday', label: 'Food and shopping', tickers: ['MCD', 'AMZN', 'NKE', ...inSectors('Everyday goods')] },
+  { id: 'money', label: 'Money and health', tickers: inSectors('Finance', 'Health care') },
+  { id: 'industry', label: 'Energy and machines', tickers: ['TSLA', ...inSectors('Energy', 'Industrial')] },
+];
+
+export type SuitId = Exclude<GroupId, 'brands'> | 'health';
+
+/** The mark on a stock's card: one shape for each kind of business, like a suit. */
+export function suitOf(stock: Stock): SuitId {
+  switch (stock.sector) {
+    case FUND_SECTOR: return 'fund';
+    case 'Technology':
+    case 'Communication': return 'tech';
+    case 'Finance': return 'money';
+    case 'Health care': return 'health';
+    case 'Energy':
+    case 'Industrial': return 'industry';
+    default: return 'everyday';
+  }
+}
