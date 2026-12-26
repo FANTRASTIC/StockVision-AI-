@@ -57,7 +57,7 @@ export function AskCoach() {
         {looked === null && (
           <div>
             <p className="text-muted-foreground">People often ask</p>
-            <ul className="mt-1 divide-y border-y">
+            <ul className="mt-1 divide-y">
               {EXAMPLES.map((q) => (
                 <li key={q}><button type="button" onClick={() => setQuestion(q)} className="w-full py-3 text-left font-medium underline-offset-4 hover:underline">{q}</button></li>
               ))}

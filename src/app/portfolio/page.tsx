@@ -5,7 +5,7 @@ import { useAccount } from '@/components/account-provider';
 import { AlertList } from '@/components/alerts';
 import { PageTitle } from '@/components/app-shell';
 import { FeedbackList } from '@/components/feedback-list';
-import { Slices, Summary, useValuation } from '@/components/summary';
+import { Money, Results, Slices, useValuation } from '@/components/summary';
 import { Term } from '@/components/term';
 import { TradeCard } from '@/components/trade-card';
 import { Button } from '@/components/ui/button';
@@ -21,12 +21,15 @@ export default function PortfolioPage() {
 
   return (
     <>
-      <PageTitle title="Your portfolio">What you own, how it’s doing, and why you bought it.</PageTitle>
-      <div className="border-y"><Summary /></div>
-      <div className="pt-6"><Slices /></div>
+      <PageTitle title="Your portfolio" />
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <Money />
+        <div className="self-end"><Results /></div>
+      </div>
+      <div className="pt-10"><Slices /></div>
 
-      <section aria-labelledby="own" className="pt-10">
-        <h2 id="own" className="mb-3 font-headline text-2xl font-bold">What you own</h2>
+      <section aria-labelledby="own" className="pt-14">
+        <h2 id="own" className="mb-3 font-headline text-3xl">What you own</h2>
         {holdings.length === 0 ? (
           <Empty>{loading ? 'Loading your portfolio…' : 'You only have cash so far. Your first practice trade will show up here.'}</Empty>
         ) : (
@@ -69,8 +72,8 @@ export default function PortfolioPage() {
         )}
       </section>
 
-      <section aria-labelledby="cards" className="pt-12">
-        <h2 id="cards" className="font-headline text-2xl font-bold">Your cards</h2>
+      <section aria-labelledby="cards" className="pt-16">
+        <h2 id="cards" className="font-headline text-3xl">Your cards</h2>
         <p className="mb-5 mt-1 text-muted-foreground">One for every trade. Turn one over to see your reason, and whether it held.</p>
         {account.trades.length === 0 ? (
           <Empty>Each trade is kept here with your reason, so you can check later whether you were right.</Empty>
@@ -86,12 +89,12 @@ export default function PortfolioPage() {
         )}
       </section>
 
-      <section id="alerts" aria-labelledby="alerts-title" className="scroll-mt-4 pt-12">
-        <h2 id="alerts-title" className="mb-3 font-headline text-2xl font-bold">Price alerts</h2>
+      <section id="alerts" aria-labelledby="alerts-title" className="scroll-mt-4 pt-16">
+        <h2 id="alerts-title" className="mb-3 font-headline text-3xl">Price alerts</h2>
         <AlertList />
       </section>
 
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t pt-5 text-muted-foreground">
+      <div className="mt-16 flex flex-wrap items-center justify-between gap-3 text-muted-foreground">
         <p>Your portfolio is saved in this browser only. Clearing the browser’s data removes it.</p>
         <StartOver />
       </div>

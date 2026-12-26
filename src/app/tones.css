@@ -1,0 +1,106 @@
+/* Two more tones to choose from. When one is picked: move its values into globals.css if it
+   isn't evergreen, then delete this file, components/tone-trial.tsx and the tone half of lib/theme.ts. */
+
+:root[data-tone='midnight'],
+:root[data-tone='midnight'][data-theme='light'] .inverse {
+  color-scheme: dark;
+  --background: 220 52% 20.6%;
+  --foreground: 228 26% 96.3%;
+  --card: 220 48% 25.1%;
+  --card-foreground: 228 26% 96.3%;
+  --popover: 219 44% 31.8%;
+  --popover-foreground: 228 26% 96.3%;
+  --primary: 209 100% 83.1%;
+  --primary-foreground: 222 56% 16.1%;
+  --secondary: 219 44% 31.8%;
+  --secondary-foreground: 228 26% 96.3%;
+  --muted: 219 44% 31.8%;
+  --muted-foreground: 221 35% 79.0%;
+  --accent: 219 44% 31.8%;
+  --accent-foreground: 228 26% 96.3%;
+  --border: 219 41% 36.3%;
+  --input: 220 35% 63.3%;
+  --signal: 209 100% 83.1%;
+  --ring: 209 100% 83.1%;
+  --grid: 220 46% 27.6%;
+  --up: 151 65% 69.8%;
+  --down: 5 100% 81.8%;
+}
+
+:root[data-tone='midnight'][data-theme='light'],
+:root[data-tone='midnight']:not([data-theme='light']) .inverse {
+  color-scheme: light;
+  --background: 225 22% 96.5%;
+  --foreground: 221 51% 15.9%;
+  --card: 220 35% 93.3%;
+  --card-foreground: 221 51% 15.9%;
+  --popover: 219 38% 89.8%;
+  --popover-foreground: 221 51% 15.9%;
+  --primary: 218 56% 32.0%;
+  --primary-foreground: 220 50% 97.6%;
+  --secondary: 219 38% 89.8%;
+  --secondary-foreground: 221 51% 15.9%;
+  --muted: 219 38% 89.8%;
+  --muted-foreground: 220 23% 38.2%;
+  --accent: 219 38% 89.8%;
+  --accent-foreground: 221 51% 15.9%;
+  --border: 219 33% 84.3%;
+  --input: 220 18% 55.9%;
+  --signal: 218 56% 32.0%;
+  --ring: 218 56% 32.0%;
+  --grid: 219 31% 89.2%;
+  --up: 157 80% 23.1%;
+  --down: 4 61% 42.9%;
+}
+
+:root[data-tone='plum'],
+:root[data-tone='plum'][data-theme='light'] .inverse {
+  color-scheme: dark;
+  --background: 316 23% 18.4%;
+  --foreground: 20 36% 95.1%;
+  --card: 315 20% 23.1%;
+  --card-foreground: 20 36% 95.1%;
+  --popover: 316 18% 29.2%;
+  --popover-foreground: 20 36% 95.1%;
+  --primary: 36 84% 77.3%;
+  --primary-foreground: 320 26% 13.7%;
+  --secondary: 316 18% 29.2%;
+  --secondary-foreground: 20 36% 95.1%;
+  --muted: 316 18% 29.2%;
+  --muted-foreground: 324 18% 77.6%;
+  --accent: 316 18% 29.2%;
+  --accent-foreground: 20 36% 95.1%;
+  --border: 321 16% 33.3%;
+  --input: 319 13% 57.8%;
+  --signal: 36 84% 77.3%;
+  --ring: 36 84% 77.3%;
+  --grid: 317 19% 25.3%;
+  --up: 142 59% 73.1%;
+  --down: 356 100% 82.5%;
+}
+
+:root[data-tone='plum'][data-theme='light'],
+:root[data-tone='plum']:not([data-theme='light']) .inverse {
+  color-scheme: light;
+  --background: 12 26% 96.3%;
+  --foreground: 318 26% 14.9%;
+  --card: 352 21% 92.5%;
+  --card-foreground: 318 26% 14.9%;
+  --popover: 345 19% 87.8%;
+  --popover-foreground: 318 26% 14.9%;
+  --primary: 322 29% 32.2%;
+  --primary-foreground: 17 64% 97.8%;
+  --secondary: 345 19% 87.8%;
+  --secondary-foreground: 318 26% 14.9%;
+  --muted: 345 19% 87.8%;
+  --muted-foreground: 321 14% 36.5%;
+  --accent: 345 19% 87.8%;
+  --accent-foreground: 318 26% 14.9%;
+  --border: 340 16% 82.2%;
+  --input: 325 8% 53.9%;
+  --signal: 322 29% 32.2%;
+  --ring: 322 29% 32.2%;
+  --grid: 344 18% 88.0%;
+  --up: 151 66% 25.1%;
+  --down: 358 57% 43.5%;
+}

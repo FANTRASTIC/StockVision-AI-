@@ -2,65 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
-/* One direction: a measuring instrument at night. Near-black, warm off-white, thin lines,
-   and one amber for "act here" and "you are here". Green and red only ever mean gain and loss. */
+/* Deep evergreen in place of black, stepped into lighter greens instead of shadows and boxes.
+   One soft lemon accent marks what to press. Green and coral only ever mean gain and loss. */
 @layer base {
   :root,
   :root[data-theme='light'] .inverse {
     color-scheme: dark;
-    --background: 45 10% 4.5%;
-    --foreground: 42 30% 90%;
-    --card: 45 9% 7.5%;
-    --card-foreground: 42 30% 90%;
-    --popover: 45 9% 10%;
-    --popover-foreground: 42 30% 90%;
-    --primary: 38 95% 56%;
-    --primary-foreground: 45 20% 6%;
-    --secondary: 45 8% 13%;
-    --secondary-foreground: 42 30% 90%;
-    --muted: 45 8% 13%;
-    --muted-foreground: 42 10% 64%;
-    --accent: 45 8% 13%;
-    --accent-foreground: 42 30% 90%;
-    --destructive: 8 62% 44%;
+    --background: 161 42% 17.6%;
+    --foreground: 50 38% 93.7%;
+    --card: 161 39% 21.2%;
+    --card-foreground: 50 38% 93.7%;
+    --popover: 160 34% 26.3%;
+    --popover-foreground: 50 38% 93.7%;
+    --primary: 56 72% 73.3%;
+    --primary-foreground: 150 32% 12.2%;
+    --secondary: 160 34% 26.3%;
+    --secondary-foreground: 50 38% 93.7%;
+    --muted: 160 34% 26.3%;
+    --muted-foreground: 148 17% 77.5%;
+    --accent: 160 34% 26.3%;
+    --accent-foreground: 50 38% 93.7%;
+    --border: 159 32% 30.4%;
+    --input: 156 17% 58.2%;
+    --signal: 56 72% 73.3%;
+    --ring: 56 72% 73.3%;
+    --grid: 161 35% 24.3%;
+    --up: 144 69% 74.3%;
+    --down: 10 100% 82.0%;
+    --destructive: 8 58% 44%;
     --destructive-foreground: 0 0% 100%;
-    --border: 45 8% 18%;
-    --input: 43 7% 42%;
-    /* Amber as a line or as text. The light theme needs a darker one than its buttons. */
-    --signal: 38 95% 56%;
-    --ring: 38 95% 56%;
-    --scrim: 45 10% 2%;
-    --grid: 45 8% 12%;
-    --radius: 3px;
-    --up: 150 48% 56%;
-    --down: 8 84% 67%;
+    --scrim: 158 45% 6%;
+    --radius: 1rem;
   }
 
   /* `inverse` is the other side of a card: it always wears the opposite theme. */
   :root[data-theme='light'],
   :root:not([data-theme='light']) .inverse {
     color-scheme: light;
-    --background: 60 7% 93%;
-    --foreground: 45 15% 9%;
-    --card: 60 12% 97%;
-    --card-foreground: 45 15% 9%;
-    --popover: 60 12% 98%;
-    --popover-foreground: 45 15% 9%;
-    --primary: 38 95% 54%;
-    --secondary: 55 7% 86%;
-    --secondary-foreground: 45 15% 9%;
-    --muted: 55 7% 86%;
-    --muted-foreground: 45 8% 33%;
-    --accent: 55 7% 86%;
-    --accent-foreground: 45 15% 9%;
-    --border: 50 6% 78%;
-    --input: 45 5% 50%;
-    --signal: 30 95% 28%;
-    --ring: 30 95% 28%;
-    --scrim: 45 15% 9%;
-    --grid: 50 6% 87%;
-    --up: 155 72% 23%;
-    --down: 8 74% 40%;
+    --background: 60 26% 94.7%;
+    --foreground: 151 34% 12.0%;
+    --card: 76 24% 91.2%;
+    --card-foreground: 151 34% 12.0%;
+    --popover: 92 21% 87.6%;
+    --popover-foreground: 151 34% 12.0%;
+    --primary: 157 44% 20.2%;
+    --primary-foreground: 60 33% 95.3%;
+    --secondary: 92 21% 87.6%;
+    --secondary-foreground: 151 34% 12.0%;
+    --muted: 92 21% 87.6%;
+    --muted-foreground: 151 13% 33.5%;
+    --accent: 92 21% 87.6%;
+    --accent-foreground: 151 34% 12.0%;
+    --border: 99 15% 82.0%;
+    --input: 145 7% 51.6%;
+    --signal: 157 44% 20.2%;
+    --ring: 157 44% 20.2%;
+    --grid: 90 21% 86.7%;
+    --up: 151 75% 23.9%;
+    --down: 8 67% 41.4%;
   }
 
   * {
@@ -84,14 +83,11 @@
 }
 
 @layer utilities {
-  /* Anybody has a width axis. A little wide is what gives the headings their voice. */
+  /* A warm serif for headings only. At this size it needs no weight. */
   .font-headline {
-    font-stretch: 112%;
-    letter-spacing: -0.01em;
-  }
-
-  .stretch-tight {
-    font-stretch: 80%;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
   }
 
   /* The fine grid behind every drawn price line. */

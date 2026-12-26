@@ -28,10 +28,10 @@ export default function AboutPage() {
   return (
     <>
       <PageTitle title="How StockWise works">What is real, what is worked out, and what is kept.</PageTitle>
-      <dl className="max-w-4xl divide-y text-lg border-y">
+      <dl className="max-w-4xl divide-y text-lg">
         {FACTS.map(([title, paragraphs]) => (
           <div key={title} className="grid gap-2 py-6 sm:grid-cols-[18rem_1fr] sm:gap-8">
-            <dt className="font-headline text-xl font-bold">{title}</dt>
+            <dt className="font-headline text-2xl">{title}</dt>
             <dd className="space-y-3">{paragraphs.map((p) => <p key={p}>{p}</p>)}</dd>
           </div>
         ))}

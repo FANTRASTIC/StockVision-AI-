@@ -51,7 +51,7 @@ export function AlertList() {
     return <p className="text-muted-foreground">None yet. Press Alert beside a company’s chart to hear when it reaches a price.</p>;
   }
   return (
-    <ul className="divide-y border-y">
+    <ul className="divide-y">
       {account.alerts.map((a) => (
         <li key={a.id} className="flex items-center justify-between gap-3 py-3">
           <div>

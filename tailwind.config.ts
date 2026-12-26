@@ -8,8 +8,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['"Sofia Sans Variable"', 'sans-serif'],
-        headline: ['"Anybody Variable"', 'sans-serif'],
+        body: ['"Figtree Variable"', 'sans-serif'],
+        headline: ['"Newsreader Variable"', 'Georgia', 'serif'],
       },
       colors: {
         background: 'hsl(var(--background))',
@@ -52,8 +52,8 @@ export default {
       },
       borderRadius: {
         lg: 'var(--radius)',
-        md: 'var(--radius)',
-        sm: '2px',
+        md: '0.75rem',
+        sm: '0.375rem',
       },
     },
   },

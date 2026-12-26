@@ -4,18 +4,19 @@ import { useId, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { recoveryNeeded, type LessonCard } from '@/lib/learn';
 import { cn, money } from '@/lib/utils';
+import { chip } from '../ui/chip';
 
 type Of<K extends LessonCard['kind']> = Extract<LessonCard, { kind: K }>;
 
 const Heading = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="font-headline text-2xl font-bold leading-tight">{children}</h2>
+  <h2 className="font-headline text-3xl leading-tight">{children}</h2>
 );
 
 const Verdict = ({ right, children }: { right: boolean; children: React.ReactNode }) => (
   <p><span className={cn('font-semibold', right && 'text-signal')}>{right ? 'Right.' : 'Not quite.'}</span> {children}</p>
 );
 
-const optionStyle = 'w-full rounded-md border border-input px-4 py-3 text-left font-medium transition-colors hover:bg-muted';
+const optionStyle = 'w-full rounded-md border border-transparent bg-secondary px-4 py-3.5 text-left font-medium transition-colors hover:bg-border';
 
 export function ChoiceCard({ card, onRight }: { card: Of<'choice'>; onRight: () => void }) {
   const [picked, setPicked] = useState<number | null>(null);
@@ -62,7 +63,7 @@ export function MovesCard() {
           return (
             <button key={m.name} type="button" aria-pressed={picked === i} onClick={() => setPicked(i)} className={cn(optionStyle, picked === i && 'border-foreground')}>
               <span className="flex justify-between gap-3"><span>{m.name}</span><span className="tabular-nums">{money(m.from)} to {money(m.to)}</span></span>
-              <span className="mt-2 block h-4 rounded-sm bg-muted">
+              <span className="mt-2 block h-3 overflow-hidden rounded-full bg-border">
                 {picked !== null && (
                   <motion.span initial={{ width: 0 }} animate={{ width: `${change * 1000}%` }} transition={{ duration: 0.7 }} className="block h-full bg-foreground" />
                 )}
@@ -103,7 +104,7 @@ export function ZoomCard() {
       </svg>
       <div className="grid grid-cols-3 gap-2">
         {(Object.keys(VIEWS) as View[]).map((v) => (
-          <button key={v} type="button" aria-pressed={v === view} onClick={() => setView(v)} className={cn('rounded-md border px-2 py-2.5 text-sm font-medium', v === view ? 'border-signal text-signal' : 'border-input hover:bg-muted')}>{v}</button>
+          <button key={v} type="button" aria-pressed={v === view} onClick={() => setView(v)} className={chip(v === view, 'px-2 py-2.5')}>{v}</button>
         ))}
       </div>
       <p aria-live="polite" className="font-semibold">{VIEWS[view].says}</p>
@@ -135,7 +136,7 @@ export function SpreadCard() {
           const on = picked.includes(name);
           const hit = bad && name === picked[0];
           return (
-            <button key={name} type="button" aria-pressed={on} onClick={() => toggle(name)} className={cn('relative h-20 overflow-hidden rounded-md border p-2.5 text-left', on ? 'border-foreground' : 'border-input hover:bg-muted')}>
+            <button key={name} type="button" aria-pressed={on} onClick={() => toggle(name)} className={cn('relative h-20 overflow-hidden rounded-md border bg-secondary p-3 text-left transition-colors', on ? 'border-foreground' : 'border-transparent hover:bg-border')}>
               <motion.span
                 aria-hidden
                 initial={false}
@@ -149,7 +150,7 @@ export function SpreadCard() {
           );
         })}
       </div>
-      <button type="button" onClick={() => setBad(true)} disabled={bad} className="rounded-md bg-primary px-4 py-2.5 font-medium text-primary-foreground disabled:opacity-60">
+      <button type="button" onClick={() => setBad(true)} disabled={bad} className="rounded-full bg-primary px-5 py-2.5 font-medium text-primary-foreground disabled:opacity-60">
         Bad news: the {picked[0].toLowerCase()} falls 60%
       </button>
       <div aria-live="polite" className="min-h-[3.75rem] text-sm">
@@ -186,7 +187,7 @@ export function RecoverCard() {
         <input id={id} type="range" min={5} max={90} step={5} value={loss} onChange={(e) => setLoss(Number(e.target.value))} className="mt-2 h-8 w-full accent-[hsl(var(--signal))]" />
       </div>
       <p aria-live="polite">
-        To get back to $100, it must rise <span className="font-headline text-2xl font-bold tabular-nums">{Math.round(gain * 100)}%</span>.
+        To get back to $100, it must rise <span className="text-2xl font-medium tracking-tight tabular-nums">{Math.round(gain * 100)}%</span>.
       </p>
       <p className="text-sm text-muted-foreground">Drag to 50% and beyond. The deeper the fall, the steeper the climb.</p>
     </div>
@@ -218,7 +219,7 @@ export function SortCard({ card }: { card: Of<'sort'> }) {
     <div className="flex h-full flex-col gap-4">
       <Heading>Could you check this reason later?</Heading>
       <AnimatePresence mode="wait" initial={false}>
-        <motion.p key={at} initial={{ opacity: 0, x: 40, rotate: 2 }} animate={{ opacity: 1, x: 0, rotate: 0 }} exit={{ opacity: 0, x: -40, rotate: -2 }} transition={{ duration: 0.2 }} className="flex min-h-28 items-center rounded-md border border-input p-4 text-lg font-medium">
+        <motion.p key={at} initial={{ opacity: 0, x: 40, rotate: 2 }} animate={{ opacity: 1, x: 0, rotate: 0 }} exit={{ opacity: 0, x: -40, rotate: -2 }} transition={{ duration: 0.2 }} className="flex min-h-28 items-center rounded-lg bg-secondary p-5 text-lg font-medium">
           “{reason.text}”
         </motion.p>
       </AnimatePresence>
@@ -228,7 +229,7 @@ export function SortCard({ card }: { card: Of<'sort'> }) {
           <button type="button" onClick={() => answer(false)} className={cn(optionStyle, 'text-center')}>I can’t</button>
         </div>
       ) : (
-        <button type="button" autoFocus onClick={() => { setAt(at + 1); setSaid(null); }} className="rounded-md bg-primary px-4 py-3 font-medium text-primary-foreground">
+        <button type="button" autoFocus onClick={() => { setAt(at + 1); setSaid(null); }} className="rounded-full bg-primary px-5 py-3 font-medium text-primary-foreground">
           {at + 1 < card.reasons.length ? 'Next reason' : 'See how you did'}
         </button>
       )}

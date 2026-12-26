@@ -21,7 +21,7 @@ export function ThemeSwitch() {
   };
 
   return (
-    <button type="button" onClick={toggle} aria-label={light ? 'Switch to dark mode' : 'Switch to light mode'} className="flex h-10 w-10 items-center justify-center rounded-md transition-colors hover:bg-muted">
+    <button type="button" onClick={toggle} aria-label={light ? 'Switch to dark mode' : 'Switch to light mode'} className="flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-muted">
       {light ? <Moon size={20} aria-hidden /> : <Sun size={20} aria-hidden />}
     </button>
   );

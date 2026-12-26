@@ -9,6 +9,7 @@ import { Draw, Skeleton } from './motion';
 import { PriceChart } from './price-chart';
 import { Term } from './term';
 import { Button } from './ui/button';
+import { chip } from './ui/chip';
 import { useHistory } from '@/hooks/use-market';
 import { RANGES, type ChartRange, type Quote } from '@/lib/market/types';
 import type { Stock } from '@/lib/stocks';
@@ -41,7 +42,7 @@ export function StockPanel({ stock, quote, loading }: { stock: Stock; quote?: Qu
     <section aria-label={stock.name} className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div className="min-w-0 flex-1 basis-60">
-          <h2 className="font-headline text-2xl font-bold sm:text-3xl">{stock.name}</h2>
+          <h2 className="font-headline text-3xl sm:text-4xl">{stock.name}</h2>
           <p className="mt-1 text-muted-foreground"><span className="font-semibold text-foreground">{stock.ticker}</span> {stock.about}</p>
         </div>
         <div className="flex shrink-0 gap-2">
@@ -66,7 +67,7 @@ export function LastPrice({ quote, loading }: { quote?: Quote; loading: boolean 
     return (
       <div>
         <p className="flex flex-wrap items-baseline gap-x-4">
-          <span className="font-headline text-4xl font-bold tabular-nums sm:text-6xl">{money(quote.price)}</span>
+          <span className="text-4xl font-medium tracking-tight tabular-nums sm:text-5xl">{money(quote.price)}</span>
           <span className={cn('text-lg font-semibold tabular-nums', quote.change >= 0 ? 'text-up' : 'text-down')}>
             {signedMoney(quote.change)} ({signedPercent(quote.changePercent)})
           </span>
@@ -90,15 +91,15 @@ export function History({ stock, className = 'h-72 sm:h-96' }: { stock: Stock; c
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-x-6 border-b">
-        <div className="-ml-2.5 flex" role="group" aria-label="Time range">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <div className="-ml-1 flex flex-wrap items-center" role="group" aria-label="Time range">
           {RANGES.map((r) => (
             <button
               key={r}
               type="button"
               aria-pressed={r === range}
               onClick={() => setRange(r)}
-              className={cn('-mb-px border-b-2 px-2.5 py-2.5 text-sm font-semibold transition-colors sm:px-3', r === range ? 'border-signal' : 'border-transparent text-muted-foreground hover:text-foreground')}
+              className={chip(r === range, cn('px-3 py-1.5', r !== range && 'bg-transparent text-muted-foreground hover:bg-secondary'))}
             >
               {r}
             </button>
@@ -136,7 +137,7 @@ function Stats({ quote }: { quote: Quote }) {
   const range = (low: number | null, high: number | null) =>
     low === null || high === null ? 'Not available' : `${money(low)} to ${money(high)}`;
   return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y py-4 xl:grid-cols-4">
+    <dl className="grid grid-cols-2 gap-x-6 gap-y-4 rounded-lg bg-card p-5 xl:grid-cols-4">
       <div><dt className="text-sm text-muted-foreground"><Term k="close" /></dt><dd className="tabular-nums">{money(quote.previousClose)}</dd></div>
       <div><dt className="text-sm text-muted-foreground">Day range</dt><dd className="tabular-nums">{range(quote.dayLow, quote.dayHigh)}</dd></div>
       <div><dt className="text-sm text-muted-foreground"><Term k="yearrange" /></dt><dd className="tabular-nums">{range(quote.yearLow, quote.yearHigh)}</dd></div>

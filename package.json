@@ -12,8 +12,8 @@
     "check": "npm run lint && npm run typecheck && npm test"
   },
   "dependencies": {
-    "@fontsource-variable/anybody": "^6.0.0",
-    "@fontsource-variable/sofia-sans": "^6.0.0",
+    "@fontsource-variable/figtree": "^6.0.0",
+    "@fontsource-variable/newsreader": "^6.0.0",
     "@genkit-ai/google-genai": "^1.20.0",
     "@phosphor-icons/react": "^2.1.10",
     "@radix-ui/react-dialog": "^1.1.6",

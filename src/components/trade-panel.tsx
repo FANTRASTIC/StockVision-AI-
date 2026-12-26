@@ -9,6 +9,7 @@ import { Deal } from './motion';
 import { Term } from './term';
 import { TradeCard } from './trade-card';
 import { Button } from './ui/button';
+import { chip } from './ui/chip';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
@@ -104,7 +105,7 @@ export function TradePanel({ stock, quote, startAmount = '500', startReason = ''
 
   return (
     <section aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`} className="font-headline text-xl font-bold">Trade {stock.name}</h2>
+      <h2 id={`${id}-title`} className="font-headline text-2xl">Trade {stock.name}</h2>
       <p className="mt-1 text-sm tabular-nums text-muted-foreground">
         {ready ? `${money(account.cash)} practice cash left` : 'Loading your account…'}
         {held > 0 && `. You own ${shareCount(held)} shares.`}
@@ -170,7 +171,7 @@ export function TradePanel({ stock, quote, startAmount = '500', startReason = ''
                     key={s}
                     type="button"
                     onClick={() => { setReason(s); reasonBox.current?.focus(); }}
-                    className="rounded-md border border-input px-2.5 py-1.5 text-left text-sm transition-colors hover:bg-muted"
+                    className={chip(false, 'px-3 py-1.5 text-left')}
                   >
                     {s.trim()}…
                   </button>
@@ -200,9 +201,9 @@ function TradeResult({ trade, quote, onClose }: { trade: Trade; quote?: Quote; o
   const canAsk = status?.configured && status.remaining > 0;
   return (
     <section aria-live="polite">
-      <h2 className="font-headline text-xl font-bold">You {trade.side === 'buy' ? 'bought' : 'sold'} {shareCount(trade.shares)} {trade.ticker}</h2>
+      <h2 className="font-headline text-2xl">You {trade.side === 'buy' ? 'bought' : 'sold'} {shareCount(trade.shares)} {trade.ticker}</h2>
       <p className="mt-1 text-sm tabular-nums text-muted-foreground">{money(trade.shares * trade.price)} in total. This is your card for it. Turn it over to see your reason.</p>
-      <div className="bg-graph -mx-1 my-5 flex justify-center border py-5"><Deal><TradeCard trade={trade} quote={quote} /></Deal></div>
+      <div className="my-6 flex justify-center"><Deal><TradeCard trade={trade} quote={quote} /></Deal></div>
       <FeedbackList items={trade.feedback} />
       <p className="mt-4 text-sm text-muted-foreground">Worked out from real prices and common rules of thumb, not from a prediction.</p>
       {answer && <div className="mt-4"><CoachAnswer answer={answer} /></div>}

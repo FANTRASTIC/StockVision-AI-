@@ -13,7 +13,7 @@ import { cn, money, signedPercent } from '@/lib/utils';
 
 const ORDERS = { listed: 'Our order', up: 'Biggest rise', down: 'Biggest fall' } as const;
 type Order = keyof typeof ORDERS;
-const SELECT = 'h-9 min-w-0 rounded-md border border-input bg-card px-2 text-sm';
+const SELECT = 'h-10 w-full min-w-0 rounded-full bg-secondary px-3 text-sm font-medium';
 
 /** Every company in one list beside the chart. On a phone it is a row of cards to slide through. */
 export function StockPicker({ selected, onSelect }: { selected: string; onSelect: (ticker: string) => void }) {
@@ -44,10 +44,10 @@ export function StockPicker({ selected, onSelect }: { selected: string; onSelect
   return (
     <section aria-labelledby={`${id}-title`} className="flex h-full min-h-0 flex-col">
       <h2 id={`${id}-title`} className="sr-only">Pick a company</h2>
-      <div className="grid grid-cols-2 gap-2 py-4 lg:pr-4">
+      <div className="grid grid-cols-2 gap-2 py-4 lg:pr-3 lg:pt-0">
         <div className="relative col-span-2">
-          <MagnifyingGlass size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input type="search" aria-label="Search companies" placeholder="Search by name" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-10" />
+          <MagnifyingGlass size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground" aria-hidden />
+          <Input type="search" aria-label="Search companies" placeholder="Search by name" value={query} onChange={(e) => setQuery(e.target.value)} className="rounded-full pl-11" />
         </div>
         <select aria-label="Show" value={group} onChange={(e) => { setGroup(e.target.value); setQuery(''); }} className={SELECT}>
           {groups.map((g) => <option key={g.id} value={g.id}>{g.label}</option>)}
@@ -62,9 +62,9 @@ export function StockPicker({ selected, onSelect }: { selected: string; onSelect
           {searching ? 'No match. StockWise covers a short list of large companies.' : 'Press Watch on a company to keep it here without buying.'}
         </p>
       ) : (
-        <ul className="no-scrollbar lg:thin-scrollbar -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-4 lg:mx-0 lg:block lg:min-h-0 lg:flex-1 lg:snap-none lg:overflow-y-auto lg:overflow-x-hidden lg:border-t lg:px-0 lg:pb-0">
+        <ul className="no-scrollbar lg:thin-scrollbar -mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 pb-4 lg:mx-0 lg:block lg:min-h-0 lg:flex-1 lg:snap-none lg:overflow-y-auto lg:overflow-x-hidden lg:px-0 lg:pb-0">
           {shown.map((s) => (
-            <li key={s.ticker} className="w-36 shrink-0 snap-start lg:w-auto lg:border-b lg:last:border-b-0">
+            <li key={s.ticker} className="w-36 shrink-0 snap-start lg:w-auto">
               <Row stock={s} quote={quotes[s.ticker]} loading={loading} selected={s.ticker === selected} onSelect={() => onSelect(s.ticker)} />
             </li>
           ))}
@@ -87,13 +87,13 @@ function Row({ stock, quote, loading, selected, onSelect }: {
       aria-pressed={selected}
       onClick={onSelect}
       className={cn(
-        'flex w-full flex-col gap-2 rounded-md border p-3 text-left text-sm transition-colors focus-visible:-outline-offset-2',
-        'lg:grid lg:grid-cols-[minmax(0,1fr)_3.5rem_4.5rem] lg:items-center lg:gap-3 lg:rounded-none lg:border-0 lg:px-3 lg:py-2.5',
-        selected ? 'border-signal bg-muted' : 'hover:bg-card',
+        'flex w-full flex-col gap-2 rounded-lg p-3.5 text-left text-sm transition-colors focus-visible:-outline-offset-2',
+        'lg:grid lg:grid-cols-[minmax(0,1fr)_3.5rem_4.5rem] lg:items-center lg:gap-3 lg:rounded-md lg:px-3 lg:py-2.5',
+        selected ? 'bg-secondary' : 'bg-card hover:bg-secondary lg:bg-transparent lg:hover:bg-card',
       )}
     >
       <span className="min-w-0 leading-tight">
-        <span className={cn('block font-semibold', selected && 'text-signal')}>{stock.ticker}</span>
+        <span className="block font-semibold">{stock.ticker}</span>
         <span className="block truncate text-muted-foreground">{stock.name}</span>
       </span>
       {quote ? (

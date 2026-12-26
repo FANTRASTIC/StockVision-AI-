@@ -129,21 +129,21 @@ function Tour({ step, setStep, onClose }: { step: number; setStep: (n: number) =
             if (e.key === 'ArrowRight' && !last) setStep(step + 1);
             if (e.key === 'ArrowLeft' && step > 0) setStep(step - 1);
           }}
-          className="fixed z-[60] w-[min(22rem,calc(100vw-1.5rem))] rounded-lg border border-input bg-popover p-5 outline-none"
+          className="fixed z-[60] w-[min(22rem,calc(100vw-1.5rem))] rounded-lg bg-popover p-6 outline-none"
           style={place ?? { top: 0, left: 0, visibility: 'hidden' }}
         >
           <div>
-            <Dialog.Title className="pr-8 font-headline text-xl font-bold">{title}</Dialog.Title>
+            <Dialog.Title className="pr-8 font-headline text-2xl">{title}</Dialog.Title>
             <Dialog.Description className="mt-1.5 text-muted-foreground">{text}</Dialog.Description>
           </div>
           <div className="mt-5 flex items-center justify-between gap-3">
             {last ? <span /> : <button type="button" onClick={onClose} className="rounded-md py-2 pr-3 font-medium underline underline-offset-4">Skip</button>}
             <span className="text-sm tabular-nums text-muted-foreground">{step > 0 && `${step} of ${STEPS.length - 1}`}</span>
-            <button type="button" onClick={() => (last ? onClose() : setStep(step + 1))} className="rounded-md bg-primary px-4 py-2.5 font-semibold text-primary-foreground hover:bg-primary/90">
+            <button type="button" onClick={() => (last ? onClose() : setStep(step + 1))} className="rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground hover:bg-primary/90">
               {step === 0 ? 'Show me around' : last ? 'Done' : 'Next'}
             </button>
           </div>
-          <Dialog.Close aria-label="Close the tour" className="absolute right-3 top-3 rounded-md p-1.5 hover:bg-muted"><X size={18} /></Dialog.Close>
+          <Dialog.Close aria-label="Close the tour" className="absolute right-3 top-3 rounded-full p-1.5 hover:bg-muted"><X size={18} /></Dialog.Close>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

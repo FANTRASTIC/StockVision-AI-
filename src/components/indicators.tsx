@@ -6,9 +6,10 @@ import { Draw, Skeleton } from './motion';
 import { axisPrice, TICK } from './price-chart';
 import { Term } from './term';
 import { Button } from './ui/button';
+import { chip } from './ui/chip';
 import { useHistory } from '@/hooks/use-market';
 import { macd, rsi, sma } from '@/lib/indicators';
-import { cn, money } from '@/lib/utils';
+import { money } from '@/lib/utils';
 
 type Row = { t: number; close: number; sma20: number | null; sma50: number | null; rsi: number | null; macd: number | null; signal: number | null };
 
@@ -27,7 +28,7 @@ export function Indicators({ ticker, start = null }: { ticker: string; start?: T
   const [tool, setTool] = useState<Tool | null>(start);
   return (
     <section aria-label="Chart tools">
-      <div className="flex flex-wrap items-center gap-x-1 gap-y-2">
+      <div className="flex flex-wrap items-center gap-2">
         <h3 className="mr-3 font-semibold">Chart tools</h3>
         {(Object.keys(TOOLS) as Tool[]).map((t) => (
           <button
@@ -35,7 +36,7 @@ export function Indicators({ ticker, start = null }: { ticker: string; start?: T
             type="button"
             aria-pressed={t === tool}
             onClick={() => setTool(t === tool ? null : t)}
-            className={cn('rounded-md border px-3 py-1.5 text-sm font-medium transition-colors', t === tool ? 'border-signal text-signal' : 'border-input hover:bg-muted')}
+            className={chip(t === tool)}
           >
             {TOOLS[t]}
           </button>
@@ -151,7 +152,7 @@ function Plot({ title, says, rows, lines, domain, ticks, marks = [], format, axi
         <div className="h-full" role="img" aria-label={says}>
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={rows} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
-              <CartesianGrid stroke="hsl(var(--grid))" />
+              <CartesianGrid vertical={false} stroke="hsl(var(--grid))" />
               <XAxis dataKey="t" tickFormatter={day} minTickGap={56} tickLine={false} axisLine={false} tick={TICK} />
               <YAxis orientation="right" domain={domain ?? ['auto', 'auto']} ticks={ticks} tickFormatter={axis} width={66} tickLine={false} axisLine={false} tick={TICK} />
               {marks.map((y) => <ReferenceLine key={y} y={y} stroke="hsl(var(--muted-foreground))" strokeDasharray="2 4" />)}
@@ -160,7 +161,7 @@ function Plot({ title, says, rows, lines, domain, ticks, marks = [], format, axi
                 cursor={{ stroke: 'hsl(var(--foreground))', strokeWidth: 1 }}
                 content={({ active, payload }) =>
                   active && payload?.length ? (
-                    <div className="rounded-md border border-input bg-popover px-3 py-2 text-sm">
+                    <div className="rounded-md bg-popover px-3 py-2 text-sm">
                       {payload.map((p) => <p key={String(p.dataKey)} className="tabular-nums">{p.name}: <span className="font-semibold">{format(Number(p.value))}</span></p>)}
                       <p className="text-muted-foreground">{day(payload[0].payload.t)}</p>
                     </div>

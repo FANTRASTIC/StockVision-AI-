@@ -17,8 +17,8 @@ export function MarketBar() {
   const fund = quotes[BENCHMARK];
 
   return (
-    <section aria-label="Market today" data-tour="market" className="border-b bg-card">
-      <div className="no-scrollbar mx-auto flex h-16 max-w-[96rem] items-stretch overflow-x-auto lg:px-6">
+    <section aria-label="Market today" data-tour="market" className="bg-card">
+      <div className="no-scrollbar mx-auto flex h-16 max-w-[88rem] items-stretch overflow-x-auto lg:px-8">
         {loading ? (
           <div className="flex items-center gap-8 px-4 lg:px-0">
             <span className="sr-only">Getting the market’s prices</span>
@@ -54,7 +54,7 @@ function Item({ quote }: { quote: Quote }) {
       scroll={!onPractice}
       aria-label={`${name}, ${money(quote.price)}, ${signedPercent(quote.changePercent)}`}
       title={`${name}. The line shows the past month.`}
-      className="flex shrink-0 items-center gap-2.5 border-l px-3.5 text-sm tabular-nums transition-colors last:border-r hover:bg-muted focus-visible:-outline-offset-2"
+      className="flex shrink-0 items-center gap-3 px-4 text-sm tabular-nums transition-colors hover:bg-secondary focus-visible:-outline-offset-2"
     >
       <span className="leading-tight">
         <span className="block font-semibold">{quote.ticker}</span>

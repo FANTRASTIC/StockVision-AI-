@@ -9,6 +9,7 @@ StockWise doesn't predict prices or tell you what to buy. It is for learning and
 ## What it does
 
 - **Practice:** one workspace with every company on the left, the chart in the middle and your trade on the right. Buy and sell 23 large US companies and an S&P 500 fund in any dollar amount. Every trade needs a reason.
+- **Your money first:** the practice portfolio and the line it drew over the past month, beside the same money in the S&P 500 fund.
 - **Trades as cards:** each trade becomes a card. The front is the company's real price line with your price drawn across it. The back is your reason, and how it turned out.
 - **Feedback on each trade:** how much of your money is in one stock, how far it usually swings, and whether you are chasing a price that just jumped. This is arithmetic on real prices, so it works without AI. "What could I lose?" shows the stock's real worst day, month and fall over the past two years for the amount you typed.
 - **Learn beside real prices:** seven card decks. Next to each card is a bench where you try the same idea with live data, and turn it into a practice trade without leaving the lesson.
@@ -19,7 +20,7 @@ StockWise doesn't predict prices or tell you what to buy. It is for learning and
 - **Coach:** optional AI answers to beginner questions, and a second opinion on your reasoning.
 - **Tour:** a short first-visit tour that can be skipped, and started again from the top bar.
 
-It opens in dark mode. The switch in the top bar changes to light, and is remembered.
+It opens in a deep evergreen. The switch in the top bar changes to light, and is remembered.
 
 ## How it works
 
@@ -58,4 +59,4 @@ npm run dev                  # http://localhost:9002
 
 ## Built with
 
-Next.js (App Router), React, TypeScript, Tailwind CSS, Radix UI, Motion, Recharts, Zod, Genkit with Gemini, and Vitest. The typefaces are Anybody and Sofia Sans, both under the SIL Open Font License and served from the app itself. It began as a Firebase Studio prototype.
+Next.js (App Router), React, TypeScript, Tailwind CSS, Radix UI, Motion, Recharts, Zod, Genkit with Gemini, and Vitest. The typefaces are Newsreader and Figtree, both under the SIL Open Font License and served from the app itself. It began as a Firebase Studio prototype.

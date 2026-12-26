@@ -1,6 +1,6 @@
 'use client';
 
-import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import type { ChartRange, PricePoint } from '@/lib/market/types';
 import { cn, money } from '@/lib/utils';
 
@@ -29,7 +29,7 @@ function LastPrice({ viewBox, price }: { viewBox?: { x?: number; y?: number; wid
   const x = viewBox.x + viewBox.width;
   return (
     <g>
-      <rect x={x} y={viewBox.y - 11} width={AXIS_WIDTH} height={22} rx={2} fill="hsl(var(--primary))" />
+      <rect x={x} y={viewBox.y - 11} width={AXIS_WIDTH} height={22} rx={11} fill="hsl(var(--primary))" />
       <text x={x + AXIS_WIDTH / 2} y={viewBox.y + 4.5} textAnchor="middle" fontSize={13} fontWeight={600} fill="hsl(var(--primary-foreground))" style={{ fontVariantNumeric: 'tabular-nums' }}>{money(price)}</text>
     </g>
   );
@@ -45,22 +45,21 @@ export function PriceChart({ points, range, label, className = 'h-72 sm:h-96' }:
     <div className={cn('w-full', className)} role="img" aria-label={label}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={points} margin={{ top: 14, right: 0, left: 0, bottom: 0 }}>
-          <CartesianGrid stroke="hsl(var(--grid))" />
-          <XAxis dataKey="t" tickFormatter={axisDate(range)} minTickGap={56} tickLine={false} axisLine={false} tick={TICK} />
-          <YAxis orientation="right" domain={['auto', 'auto']} tickFormatter={axisPrice} width={AXIS_WIDTH} tickCount={7} tickLine={false} axisLine={false} tick={TICK} />
+          <XAxis dataKey="t" tickFormatter={axisDate(range)} padding={{ left: 20 }} minTickGap={56} tickLine={false} axisLine={false} tick={TICK} />
+          <YAxis orientation="right" domain={['auto', 'auto']} tickFormatter={axisPrice} width={AXIS_WIDTH} tickCount={5} tickLine={false} axisLine={false} tick={TICK} />
           <Tooltip
             isAnimationActive={false}
             cursor={{ stroke: 'hsl(var(--foreground))', strokeWidth: 1 }}
             content={({ active, payload }) =>
               active && payload?.length ? (
-                <div className="rounded-md border border-input bg-popover px-3 py-2 text-sm">
+                <div className="rounded-md bg-popover px-3 py-2 text-sm">
                   <p className="font-semibold tabular-nums">{money(payload[0].payload.close)}</p>
                   <p className="text-muted-foreground">{tooltipDate(payload[0].payload.t)}</p>
                 </div>
               ) : null
             }
           />
-          <Line type="linear" dataKey="close" stroke={color} strokeWidth={2} dot={false} activeDot={{ r: 4, fill: color, stroke: 'hsl(var(--background))', strokeWidth: 2 }} isAnimationActive={false} />
+          <Line type="linear" dataKey="close" stroke={color} strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" dot={false} activeDot={{ r: 4, fill: color, stroke: 'hsl(var(--background))', strokeWidth: 2 }} isAnimationActive={false} />
           <ReferenceLine y={last} stroke="hsl(var(--signal))" strokeDasharray="2 4" label={<LastPrice price={last} />} />
         </LineChart>
       </ResponsiveContainer>

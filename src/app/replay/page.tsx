@@ -8,6 +8,7 @@ import { Deal, Draw, Skeleton } from '@/components/motion';
 import { TICK } from '@/components/price-chart';
 import { Spark } from '@/components/spark';
 import { Button } from '@/components/ui/button';
+import { chip } from '@/components/ui/chip';
 import { changeMix, isOver, MARKETS, mixOf, nextWeek, outcomeOf, REPLAY_CASH, startReplay, type Mix, type Replay, type Weeks } from '@/lib/replay';
 import { getStock } from '@/lib/stocks';
 import { cn, money, percent, signedPercent } from '@/lib/utils';
@@ -74,11 +75,11 @@ const RULES = [
 
 function Intro({ onStart, error }: { onStart: () => void; error: string | null }) {
   return (
-    <section className="grid gap-10 border-t pt-8 md:grid-cols-[minmax(0,1fr)_15rem] lg:gap-20">
+    <section className="grid gap-10 md:grid-cols-[minmax(0,1fr)_15rem] lg:gap-20">
       <div>
-        <ol className="divide-y border-b">
+        <ol className="divide-y">
           {RULES.map((rule, i) => (
-            <li key={i} className="grid grid-cols-[2.5rem_1fr] py-4 text-lg first:pt-0"><span className="font-headline font-bold text-signal">{i + 1}</span><span className="max-w-xl">{rule}</span></li>
+            <li key={i} className="grid grid-cols-[2.5rem_1fr] items-baseline py-4 text-lg first:pt-0"><span className="font-headline text-signal">{i + 1}</span><span className="max-w-xl">{rule}</span></li>
           ))}
         </ol>
         <p className="mt-5 text-muted-foreground">The prices are real. It may be a crash, or it may be a good year.</p>
@@ -86,13 +87,13 @@ function Intro({ onStart, error }: { onStart: () => void; error: string | null }
         <Button size="lg" onClick={onStart} className="mt-5">Deal me a year</Button>
       </div>
       {/* A year whose first months are known and whose rest is not. */}
-      <div className="hidden aspect-[5/7] flex-col justify-between rounded-lg border border-input bg-card p-4 md:flex" aria-hidden>
-        <span className="font-headline text-2xl font-bold">????</span>
+      <div className="hidden aspect-[5/7] flex-col justify-between rounded-lg bg-card p-5 md:flex" aria-hidden>
+        <span className="font-headline text-3xl">????</span>
         <svg viewBox="0 0 100 60" fill="none" className="bg-graph w-full">
           <path d="M0 34L8 28L16 32L24 20L32 25L40 16" stroke="hsl(var(--foreground))" strokeWidth="1.8" strokeLinejoin="round" />
           <path d="M40 16L100 6M40 16L100 54" stroke="hsl(var(--signal))" strokeWidth="1.4" strokeDasharray="3 3" />
         </svg>
-        <span className="self-end font-headline text-2xl font-bold [transform:rotate(180deg)]">????</span>
+        <span className="self-end font-headline text-3xl [transform:rotate(180deg)]">????</span>
       </div>
     </section>
   );
@@ -138,10 +139,10 @@ function Game({ market, weeks, onAgain }: { market: (typeof MARKETS)[number]; we
   const since = (list: number[]) => list[game.week] / 100 - 1;
 
   return (
-    <div className="grid border-y lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <section aria-label="Prices so far" className="min-w-0 py-6 lg:pr-6">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <section aria-label="Prices so far" className="min-w-0">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <h2 className="font-headline text-2xl font-bold tabular-nums">Week {game.week + 1} <span className="text-base font-normal text-muted-foreground">of {weeks.fund.length}</span></h2>
+          <h2 className="text-2xl font-medium tracking-tight tabular-nums">Week {game.week + 1} <span className="text-base font-normal text-muted-foreground">of {weeks.fund.length}</span></h2>
           <ul className="flex gap-5 tabular-nums">
             <Legend color={FUND} name="Fund" value={since(weeks.fund)} />
             <Legend color={OTHER} name="Company" value={since(weeks.company)} />
@@ -150,10 +151,10 @@ function Game({ market, weeks, onAgain }: { market: (typeof MARKETS)[number]; we
         <Lines rows={rows} total={weeks.fund.length} label={`Week ${game.week + 1}. The fund is ${signedPercent(since(weeks.fund), 0)} and the company ${signedPercent(since(weeks.company), 0)} since week 1.`} lines={[['fund', FUND], ['company', OTHER]]} />
       </section>
 
-      <section aria-label="Your choices" className="space-y-6 border-t py-6 lg:border-l lg:border-t-0 lg:pl-6">
+      <section aria-label="Your choices" className="space-y-6 rounded-lg bg-card p-6">
         <div>
           <p className="text-muted-foreground">Your money</p>
-          <p className="font-headline text-4xl font-bold tabular-nums">{money(total)}</p>
+          <p className="text-4xl font-medium tracking-tight tabular-nums">{money(total)}</p>
           <p className="tabular-nums text-muted-foreground"><span className={cn('font-semibold', total > REPLAY_CASH && 'text-up', total < REPLAY_CASH && 'text-down')}>{signedPercent(total / REPLAY_CASH - 1, 1)}</span> since week 1</p>
         </div>
         <Part label="S&P 500 fund" value={mix.fund} onChange={(v) => setPart('fund', v)} />
@@ -185,7 +186,7 @@ function Part({ label, value, onChange }: { label: string; value: number; onChan
         {STEPS.map((s) => {
           const on = Math.abs(value - s) < 0.005;
           return (
-            <button key={s} type="button" aria-label={`${label} ${s * 100}%`} aria-pressed={on} onClick={() => onChange(s)} className={cn('rounded-md border py-2.5 text-sm font-medium tabular-nums', on ? 'border-signal text-signal' : 'border-input hover:bg-muted')}>{s * 100}%</button>
+            <button key={s} type="button" aria-label={`${label} ${s * 100}%`} aria-pressed={on} onClick={() => onChange(s)} className={chip(on, 'px-0 py-2.5 tabular-nums')}>{s * 100}%</button>
           );
         })}
       </div>
@@ -198,11 +199,11 @@ function Lines({ rows, total, lines, label }: { rows: Record<string, number>[]; 
     <div className="mt-4 h-72 sm:h-96" role="img" aria-label={label}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={rows} margin={{ top: 8, right: 0, left: 8, bottom: 0 }}>
-          <CartesianGrid stroke="hsl(var(--grid))" />
+          <CartesianGrid vertical={false} stroke="hsl(var(--grid))" />
           {/* The empty space on the right is the future. */}
           <XAxis dataKey="week" type="number" domain={[1, total]} ticks={[1, 13, 26, 39, total]} tickFormatter={(w) => `Week ${w}`} tickLine={false} axisLine={false} tick={TICK} />
           <YAxis orientation="right" domain={[(min: number) => Math.min(80, Math.floor(min / 10) * 10), (max: number) => Math.max(120, Math.ceil(max / 10) * 10)]} tickFormatter={(v) => signedPercent(v / 100 - 1, 0)} width={52} tickLine={false} axisLine={false} tick={TICK} />
-          {lines.map(([key, color]) => <Line key={key} dataKey={key} type="linear" stroke={color} strokeWidth={2} dot={rows.length === 1} isAnimationActive={false} />)}
+          {lines.map(([key, color]) => <Line key={key} dataKey={key} type="linear" stroke={color} strokeWidth={2.5} dot={rows.length === 1} isAnimationActive={false} />)}
         </LineChart>
       </ResponsiveContainer>
     </div>
@@ -215,28 +216,28 @@ function Ending({ market, weeks, game, onAgain }: { market: (typeof MARKETS)[num
   const rows = weeks.fund.map((f, i) => ({ week: i + 1, fund: f, you: (game.totals[i] / REPLAY_CASH) * 100 }));
   return (
     <div aria-live="polite">
-      <section className="grid items-center gap-8 border-y py-8 md:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
+      <section className="grid items-center gap-8 md:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
         {/* The year, turned up at last. */}
         <Deal className="w-44 md:w-auto">
-          <div className="inverse flex aspect-[5/7] flex-col rounded-lg border border-input bg-card text-foreground">
-            <p className="px-4 pt-3 font-headline text-2xl font-bold">{market.company}</p>
-            <div className="bg-graph my-3 flex flex-1 border-y py-3"><Spark points={weeks.company} mark={weeks.company[0]} width={2} className="h-full w-full" /></div>
+          <div className="inverse flex aspect-[5/7] flex-col rounded-lg bg-card text-foreground">
+            <p className="px-4 pt-3 text-2xl font-semibold">{market.company}</p>
+            <div className="bg-graph my-3 flex flex-1 py-3"><Spark points={weeks.company} mark={weeks.company[0]} width={2} className="h-full w-full" /></div>
             <p className="px-4 pb-3 text-sm">{name}, the hidden company</p>
           </div>
         </Deal>
         <div>
           <p className="text-lg text-muted-foreground">It was</p>
-          <h2 className="font-headline text-3xl font-bold sm:text-5xl">{market.when}</h2>
+          <h2 className="font-headline text-4xl sm:text-6xl">{market.when}</h2>
           <p className="mt-4 max-w-2xl text-lg">{market.story}</p>
         </div>
       </section>
       <div className="grid gap-8 pt-8 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-14">
         <div>
-          <dl className="divide-y border-b">
+          <dl className="divide-y">
             {[['You', you], ['The fund, bought once and kept', fund], [`${name}, the hidden company`, company]].map(([label, value]) => (
               <div key={label} className="flex items-baseline justify-between gap-4 py-3.5 first:pt-0">
                 <dt>{label}</dt>
-                <dd className={cn('font-headline text-2xl font-bold tabular-nums', Number(value) >= 0 ? 'text-up' : 'text-down')}>{signedPercent(Number(value), 0)}</dd>
+                <dd className={cn('text-2xl font-medium tracking-tight tabular-nums', Number(value) >= 0 ? 'text-up' : 'text-down')}>{signedPercent(Number(value), 0)}</dd>
               </div>
             ))}
           </dl>

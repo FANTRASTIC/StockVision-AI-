@@ -5,6 +5,7 @@ import { Deck } from './deck';
 import { Lab } from './labs';
 import type { Lesson } from '@/lib/learn';
 import { cn } from '@/lib/utils';
+import { chip } from '../ui/chip';
 
 const SIDES = { card: 'Learn it', lab: 'Try it' } as const;
 type Side = keyof typeof SIDES;
@@ -19,20 +20,20 @@ export function LessonBench({ lesson }: { lesson: Lesson }) {
 
   return (
     <>
-      <div role="group" aria-label="Show" className="sticky top-0 z-30 -mx-4 mb-6 grid grid-cols-2 border-b bg-background px-4 lg:hidden">
+      <div role="group" aria-label="Show" className="sticky top-0 z-30 -mx-4 mb-4 grid grid-cols-2 gap-1.5 bg-background px-4 py-2 lg:hidden">
         {(Object.keys(SIDES) as Side[]).map((s) => (
-          <button key={s} type="button" aria-pressed={s === side} onClick={() => setSide(s)} className={cn('-mb-px border-b-2 py-3 font-semibold', s === side ? 'border-signal' : 'border-transparent text-muted-foreground')}>{SIDES[s]}</button>
+          <button key={s} type="button" aria-pressed={s === side} onClick={() => setSide(s)} className={chip(s === side, 'py-2.5 text-base')}>{SIDES[s]}</button>
         ))}
       </div>
-      <div className="grid lg:grid-cols-2 lg:border-y">
-        <div className={cn('min-w-0 lg:block lg:py-8 lg:pr-8', side !== 'card' && 'hidden')}>
+      <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] lg:gap-14">
+        <div className={cn('min-w-0 lg:block', side !== 'card' && 'hidden')}>
           <div className="lg:[@media(min-height:800px)]:sticky lg:[@media(min-height:800px)]:top-8"><Deck lesson={lesson} onMove={setAt} /></div>
           <div className="mt-6 border-t pt-4 lg:hidden">
             <p className="text-muted-foreground">{lesson.cards[at].now}</p>
-            <button type="button" onClick={() => { setSide('lab'); window.scrollTo({ top: 0 }); }} className="mt-3 rounded-md border border-input px-4 py-2.5 font-semibold">Try it now</button>
+            <button type="button" onClick={() => { setSide('lab'); window.scrollTo({ top: 0 }); }} className="mt-3 rounded-full bg-secondary px-5 py-2.5 font-semibold">Try it now</button>
           </div>
         </div>
-        <div className={cn('min-w-0 lg:block lg:border-l lg:py-8 lg:pl-8', side !== 'lab' && 'hidden')}>
+        <div className={cn('min-w-0 rounded-lg bg-card p-5 sm:p-8 lg:block', side !== 'lab' && 'hidden')}>
           <Lab lesson={lesson} at={at} />
         </div>
       </div>

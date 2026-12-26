@@ -85,7 +85,7 @@ export function useHistory(ticker: string, range: HistoryRange) {
 /** Several histories at once, by ticker. A stock whose prices don't arrive is left out. */
 export function useHistories(tickers: string[], range: HistoryRange) {
   const key = tickers.join(',');
-  const [state, setState] = useState<{ key: string; closes: Record<string, number[]> }>({ key: '', closes: {} });
+  const [state, setState] = useState<{ key: string; points: Record<string, PricePoint[]> }>({ key: '', points: {} });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -94,11 +94,11 @@ export function useHistories(tickers: string[], range: HistoryRange) {
       if (controller.signal.aborted) return;
       setState({
         key: `${key} ${range}`,
-        closes: Object.fromEntries(results.flatMap((r, i) => (r.status === 'fulfilled' ? [[list[i], r.value.map((p) => p.close)]] : []))),
+        points: Object.fromEntries(results.flatMap((r, i) => (r.status === 'fulfilled' ? [[list[i], r.value]] : []))),
       });
     });
     return () => controller.abort();
   }, [key, range]);
 
-  return { closes: state.closes, loading: state.key !== `${key} ${range}` };
+  return { points: state.points, loading: state.key !== `${key} ${range}` };
 }

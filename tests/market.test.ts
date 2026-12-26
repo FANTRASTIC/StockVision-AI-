@@ -63,7 +63,7 @@ it('movers are the biggest changes either way, without the fund', () => {
 });
 
 it('splitting money softens a fall that hits one company', () => {
-  const result = compare({ A: [1, 100, 50, 60], B: [10, 10, 10] })!;
+  const result = compare({ A: [1, 100, 50, 60].map((close) => ({ close })), B: [10, 10, 10].map((close) => ({ close })) })!;
   expect(result.single.A.line).toEqual([100, 50, 60]);
   expect(result.single.A.fall).toBeCloseTo(0.5);
   expect(result.mix.fall).toBeCloseTo(0.25);

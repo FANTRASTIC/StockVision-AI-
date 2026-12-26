@@ -1,7 +1,7 @@
 import { CheckCircle, Info, Warning } from '@phosphor-icons/react';
 import type { Feedback } from '@/lib/portfolio';
 
-// Green and red are kept for gains and losses, so these differ by shape and by amber.
+// Green and red are kept for gains and losses, so these differ by shape and by the accent color.
 const ICON = {
   good: { Icon: CheckCircle, color: 'text-foreground', word: 'Good' },
   watch: { Icon: Warning, color: 'text-signal', word: 'Watch out' },

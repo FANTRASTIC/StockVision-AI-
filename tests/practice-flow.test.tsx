@@ -9,6 +9,8 @@ import { AskCoach } from '@/components/ask-coach';
 import { LessonBench } from '@/components/learn/lesson-bench';
 import { MarketBar } from '@/components/market-bar';
 import { ThemeSwitch } from '@/components/theme-switch';
+import { ToneTrial } from '@/components/tone-trial';
+import { THEME_SCRIPT } from '@/lib/theme';
 import { TourProvider, useTour } from '@/components/tour';
 import { Practice } from '@/components/practice';
 import { getLesson } from '@/lib/learn';
@@ -256,6 +258,19 @@ it('the market bar and the page share one request for prices', async () => {
   expect(await screen.findByRole('link', { name: /^SPDR S&P 500 ETF, \$200\.00/ })).toBeTruthy();
   expect(screen.getByRole('link', { name: /^NVIDIA/ }).getAttribute('href')).toBe('/?stock=NVDA');
   expect(asked.filter((u) => u.startsWith('/api/quotes'))).toEqual(['/api/quotes']);
+});
+
+it('a tone can be tried and is remembered before the next paint', async () => {
+  const user = userEvent.setup();
+  render(<ToneTrial />);
+  await user.click(screen.getByRole('button', { name: 'Midnight' }));
+  expect(document.documentElement.dataset.tone).toBe('midnight');
+  delete document.documentElement.dataset.tone;
+  new Function(THEME_SCRIPT)();
+  expect(document.documentElement.dataset.tone).toBe('midnight');
+  expect(document.documentElement.dataset.theme).toBeUndefined();
+  await user.click(screen.getByRole('button', { name: 'Evergreen' }));
+  expect(document.documentElement.dataset.tone).toBeUndefined();
 });
 
 it('dark is the default, and a switch to light is remembered', async () => {

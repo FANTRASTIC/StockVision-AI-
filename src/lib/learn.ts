@@ -159,7 +159,7 @@ export const LESSONS: Lesson[] = [
     promise: 'Judge your result fairly.',
     cards: [
       { kind: 'idea', title: '5% feels good', text: 'If the whole market made 12% in the same time, your choices left you 7 points behind.', now: 'Pick a company and compare its year with the fund’s.' },
-      { kind: 'flip', term: 'sp500', now: 'The amber line is the S&P 500 fund.' },
+      { kind: 'flip', term: 'sp500', now: 'The thicker line is the S&P 500 fund.' },
       { kind: 'idea', title: 'Your honest yardstick', text: 'StockWise compares you with an S&P 500 fund from your first trade on. That is what one simple purchase would have made.', now: 'Switch to five years. Is the answer the same?' },
       { kind: 'idea', title: 'It is hard to beat', text: 'Most professionals don’t manage it over many years. Practice money is a good way to find that out.', now: 'Look for companies that beat the fund. It is easy afterwards, and hard to know before.' },
       {

@@ -11,6 +11,7 @@ import { History, LastPrice } from '../stock-panel';
 import { StockSelect } from '../stock-select';
 import { TradePanel } from '../trade-panel';
 import { Button } from '../ui/button';
+import { chip } from '../ui/chip';
 import { Input } from '../ui/input';
 import { Label } from '../ui/label';
 import { Textarea } from '../ui/textarea';
@@ -26,8 +27,8 @@ export function Lab({ lesson, at }: { lesson: Lesson; at: number }) {
   const Bench = LABS[lesson.id];
   return (
     <section aria-label="Try it" data-lab>
-      <h2 className="font-headline text-xl font-bold">Try it on real prices</h2>
-      <p aria-live="polite" className="mb-6 mt-2 min-h-14 text-lg text-signal">{lesson.cards[at].now}</p>
+      <h2 className="font-headline text-2xl">Try it on real prices</h2>
+      <p aria-live="polite" className="mb-6 mt-2 min-h-14 text-lg text-muted-foreground">{lesson.cards[at].now}</p>
       <Bench />
     </section>
   );
@@ -77,7 +78,7 @@ function PieceLab() {
         <label htmlFor={id} className="flex justify-between font-medium"><span>What if the price moves?</span><span className="tabular-nums">{signedPercent(move / 100, 0)}</span></label>
         <input id={id} type="range" min={-60} max={60} step={5} value={move} onChange={(e) => setMove(Number(e.target.value))} className="mt-2 h-8 w-full accent-[hsl(var(--signal))]" />
       </div>
-      <dl className="mt-3 divide-y border-y">
+      <dl className="mt-3 divide-y">
         <Row label="Shares you own">{price ? shareCount(dollars / price) : loading ? <Skeleton className="h-5 w-16" /> : 'No price now'}</Row>
         <Row label="Your piece is worth">{money(dollars + gain)}</Row>
         <Row label="Gain or loss on paper"><span className={cn(gain > 0 && 'text-up', gain < 0 && 'text-down')}>{signedMoney(gain)}</span></Row>
@@ -98,7 +99,7 @@ function PriceLab() {
       <div className="mb-5"><StockSelect label="Company" value={ticker} onChange={setTicker} /></div>
       <LastPrice quote={quote} loading={loading} />
       {quote && (
-        <p className="mt-4 border-y py-3 tabular-nums">
+        <p className="mt-4 rounded-md bg-secondary px-4 py-3 tabular-nums">
           {money(quote.price)} − {money(quote.previousClose)} = <span className="font-semibold">{signedMoney(quote.change)}</span>, which is <span className="font-semibold">{signedPercent(quote.changePercent)}</span> of the previous close.
         </p>
       )}
@@ -108,7 +109,7 @@ function PriceLab() {
   );
 }
 
-/** Lines that all start at 100. The amber one is the one to look at. */
+/** Lines that all start at 100. The thicker, bright one is the one to look at. */
 function Lines({ lines, main, label }: { lines: Record<string, number[]>; main: string; label: string }) {
   const names = Object.keys(lines);
   const rows = lines[names[0]].map((_, i) => Object.fromEntries(names.map((n) => [n, lines[n][i]])));
@@ -134,8 +135,8 @@ const NoPrices = () => <p className="text-muted-foreground">Old prices aren’t 
 
 function SpreadLab() {
   const [picked, setPicked] = useState(['NVDA']);
-  const { closes, loading } = useHistories(picked, '1Y');
-  const result = compare(closes);
+  const { points, loading } = useHistories(picked, '1Y');
+  const result = compare(points);
   const names = result ? Object.keys(result.single) : [];
   const nameOf = (t: string) => (t === BENCHMARK ? 'S&P 500 fund' : getStock(t)!.name);
 
@@ -150,7 +151,7 @@ function SpreadLab() {
               type="button"
               aria-pressed={on}
               onClick={() => setPicked(on ? (picked.length > 1 ? picked.filter((x) => x !== t) : picked) : [...picked, t])}
-              className={cn('rounded-md border px-3 py-2 text-sm font-medium transition-colors', on ? 'border-signal text-signal' : 'border-input hover:bg-muted')}
+              className={chip(on)}
             >
               {nameOf(t)}
             </button>
@@ -165,7 +166,7 @@ function SpreadLab() {
       {result && (
         <table className="mt-3 w-full text-left tabular-nums">
           <thead className="text-sm text-muted-foreground"><tr><th className="py-2 font-normal">$1,000 a year ago</th><th className="py-2 text-right font-normal">Biggest fall</th><th className="py-2 text-right font-normal">Whole year</th></tr></thead>
-          <tbody className="divide-y border-y">
+          <tbody className="divide-y border-t">
             {names.length > 1 && <Measured name="Split equally" of={result.mix} strong />}
             {names.map((n) => <Measured key={n} name={nameOf(n)} of={result.single[n]} />)}
           </tbody>
@@ -214,7 +215,7 @@ function ReasonLab() {
         <Label htmlFor={id}>Your reason to buy {getStock(ticker)!.name}</Label>
         <Textarea id={id} rows={3} maxLength={300} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Name what should happen, and when you’ll look" />
       </div>
-      <ul className="mt-4 divide-y border-y">
+      <ul className="mt-4 divide-y">
         {marks.map(([on, text]) => (
           <li key={text} className={cn('flex items-center gap-3 py-2.5', !on && 'text-muted-foreground')}>
             <span className={cn('flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border', on ? 'border-signal text-signal' : 'border-input')}>{on && <Check size={14} weight="bold" aria-hidden />}</span>
@@ -231,8 +232,8 @@ function ReasonLab() {
 function MarketLab() {
   const [ticker, setTicker] = useState('DIS');
   const [range, setRange] = useState<'1Y' | '5Y'>('1Y');
-  const { closes, loading } = useHistories([ticker, BENCHMARK], range);
-  const result = compare(closes);
+  const { points, loading } = useHistories([ticker, BENCHMARK], range);
+  const result = compare(points);
   const company = result?.single[ticker];
   const fund = result?.single[BENCHMARK];
   const name = getStock(ticker)!.name;
@@ -241,9 +242,9 @@ function MarketLab() {
     <>
       <div className="flex flex-wrap items-end gap-4">
         <div className="min-w-48 flex-1"><StockSelect label="Company" value={ticker} onChange={setTicker} /></div>
-        <div role="group" aria-label="Time range" className="flex">
+        <div role="group" aria-label="Time range" className="flex gap-1.5">
           {(['1Y', '5Y'] as const).map((r) => (
-            <button key={r} type="button" aria-pressed={r === range} onClick={() => setRange(r)} className={cn('h-10 border-b-2 px-3 font-semibold', r === range ? 'border-signal' : 'border-transparent text-muted-foreground hover:text-foreground')}>{r}</button>
+            <button key={r} type="button" aria-pressed={r === range} onClick={() => setRange(r)} className={chip(r === range, 'h-11')}>{r}</button>
           ))}
         </div>
       </div>
@@ -253,7 +254,7 @@ function MarketLab() {
         )}
       </div>
       {company && fund && (
-        <dl className="mt-3 divide-y border-y">
+        <dl className="mt-3 divide-y">
           <Row label={name}>{signedPercent(company.change, 1)}</Row>
           <Row label="S&P 500 fund"><span className="text-signal">{signedPercent(fund.change, 1)}</span></Row>
           <Row label="Difference">{ticker === BENCHMARK ? 'It is the same fund' : `${Math.abs(gap).toFixed(1)} points ${gap >= 0 ? 'ahead' : 'behind'}`}</Row>
