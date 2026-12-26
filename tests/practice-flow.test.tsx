@@ -2,11 +2,13 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import ReplayPage from '@/app/replay/page';
 import AlertsPage from '@/app/alerts/page';
 import CoachPage from '@/app/coach/page';
 import PortfolioPage from '@/app/portfolio/page';
 import { AccountProvider } from '@/components/account-provider';
 import { Deck } from '@/components/learn/deck';
+import { TourProvider, useTour } from '@/components/tour';
 import { Practice } from '@/components/practice';
 import { getLesson } from '@/lib/learn';
 import { Toaster } from '@/components/ui/toaster';
@@ -45,6 +47,9 @@ beforeEach(() => {
     }
     if (u.pathname.startsWith('/api/stock/')) {
       return Response.json({ points: Array.from({ length: 500 }, (_, i) => ({ t: i * 864e5, close: 190 + (i % 5) })) });
+    }
+    if (u.pathname === '/api/replay') {
+      return Response.json({ fund: [100, 80, 120], company: [100, 50, 60] });
     }
     if (u.pathname === '/api/coach' && !init) return Response.json({ configured: ai, remaining: ai ? 10 : 10, perDay: 10 });
     if (u.pathname === '/api/coach') return Response.json({ answer: 'Spreading money out.', thinkAbout: 'What do you own?', remaining: 9 });
@@ -165,4 +170,47 @@ it('the coach explains words without AI, and uses AI when it is on', async () =>
   await user.click(await screen.findByRole('button', { name: 'Ask the AI coach' }));
   await waitFor(() => expect(screen.getByText('Spreading money out.')).toBeTruthy());
   expect(within(document.body).getByText('You have 9 AI answers left today.')).toBeTruthy();
+});
+
+it('the tour opens once, can be skipped at any step and can be started again', async () => {
+  const user = userEvent.setup();
+  const Again = () => <button onClick={useTour().start}>Tour</button>;
+  const page = <TourProvider><Again /></TourProvider>;
+  const { unmount } = render(page);
+  expect(await screen.findByRole('dialog', { name: 'Welcome to StockWise' })).toBeTruthy();
+  await user.click(screen.getByRole('button', { name: 'Show me around' }));
+  expect(await screen.findByRole('dialog', { name: 'Pick a company' })).toBeTruthy();
+  await user.click(screen.getByRole('button', { name: 'Skip' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  unmount();
+
+  render(page);
+  expect(screen.queryByRole('dialog')).toBeNull();
+  await user.click(screen.getByRole('button', { name: 'Tour' }));
+  for (let i = 0; i < 5; i++) await user.click(await screen.findByRole('button', { name: 'Next' }));
+  await user.click(await screen.findByRole('button', { name: 'Done' }));
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
+it('the tour closes with Escape and stays closed', async () => {
+  const user = userEvent.setup();
+  render(<TourProvider><p>Page</p></TourProvider>);
+  await screen.findByRole('dialog');
+  await user.keyboard('{Escape}');
+  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(localStorage.getItem('stockwise.tour')).toBe('seen');
+});
+
+it('a replay hides the year until the end and leaves the portfolio alone', async () => {
+  const user = userEvent.setup();
+  show(<ReplayPage />);
+  await user.click(screen.getByRole('button', { name: 'Deal me a year' }));
+  await user.click(await screen.findByRole('button', { name: 'S&P 500 fund 100%' }));
+  expect(document.body.textContent).not.toMatch(/20\d\d/);
+  await user.click(screen.getByRole('button', { name: 'Next week' }));
+  await user.click(screen.getByRole('button', { name: 'Next week' }));
+  expect(await screen.findByText(/^(January|September).*20\d\d$/)).toBeTruthy();
+  expect(screen.getAllByText('+20%').length).toBeGreaterThan(1);
+  expect(localStorage.getItem('stockwise.account')).toBeNull();
+  expect(JSON.parse(localStorage.getItem('stockwise.replays')!)).toHaveLength(1);
 });

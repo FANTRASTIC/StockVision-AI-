@@ -12,9 +12,11 @@ StockWise doesn't predict prices or tell you what to buy. It is for learning and
 - **Feedback on each trade:** how much of your money is in one stock, how far it usually swings, and whether you are chasing a price that just jumped. This is arithmetic on real prices, so it works without AI.
 - **Coach:** optional AI answers to beginner questions, and a second opinion on your reasoning. "What could I lose?" shows a stock's real worst day, month and fall over the past two years.
 - **Learn:** seven card decks to play by tap, swipe or arrow key: turn a card for a word, guess the bigger move, drag a loss to see the rise that wins it back. The same word meanings open when you tap a term on other pages.
+- **Replay:** live through a real past year week by week, with the year and the company hidden until the end, then compare yourself with someone who bought the S&P 500 fund and did nothing.
 - **Portfolio:** holdings, trade history with your reasons, and your result next to the S&P 500 fund since your first trade.
 - **Charts:** moving averages, RSI and MACD, each with a sentence on what it says today.
 - **Alerts:** a message when a stock reaches your price, while StockWise is open in a tab.
+- **Tour:** a short first-visit tour that can be skipped, and started again from the top bar.
 
 ## How it works
 
@@ -23,6 +25,7 @@ StockWise doesn't predict prices or tell you what to buy. It is for learning and
 | Prices | `src/lib/market/yahoo.ts` | Checks the shape of every answer, skips gaps, and shows "not available" instead of $0.00. Answers are cached for 1 to 60 minutes, and each price shows its time. |
 | Trading rules | `src/lib/portfolio.ts` | Pure functions: average cost, realized gain, refusing bad orders. |
 | Trade feedback | `src/lib/feedback.ts` | Rules of thumb with fixed limits at the top of the file. |
+| Market replay | `src/lib/replay.ts` | Old weekly prices are fetched when needed and shown from a starting point of 100, so they don't give the year away. No price history is stored in this repo. |
 | Indicators | `src/lib/indicators.ts` | RSI (Wilder), MACD, moving averages and drawdown, written from their formulas. |
 | AI coach | `src/ai/coach.ts`, `src/app/api/coach` | Gemini through Genkit, with a fixed answer format. The key stays on the server. |
 | AI limit | `src/ai/quota.ts` | A daily limit per visitor and for everyone together. |

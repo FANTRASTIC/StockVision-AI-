@@ -38,10 +38,10 @@ export function Practice() {
   return (
     <>
       {isNew ? <Welcome /> : <><PageTitle title="Practice" /><Summary /></>}
-      <StockPicker selected={stock.ticker} onSelect={select} />
+      <div data-tour="picker"><StockPicker selected={stock.ticker} onSelect={select} /></div>
       <div ref={panel} className="grid scroll-mt-4 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_21rem]">
-        <StockPanel stock={stock} quote={quote} loading={loading} />
-        <TradePanel key={stock.ticker} stock={stock} quote={quote} />
+        <div data-tour="chart" className="min-w-0 scroll-mt-4"><StockPanel stock={stock} quote={quote} loading={loading} /></div>
+        <div data-tour="trade" className="scroll-mt-4"><TradePanel key={stock.ticker} stock={stock} quote={quote} /></div>
       </div>
     </>
   );
