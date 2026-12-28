@@ -4,7 +4,8 @@
 
 /* Velvet and obsidian. Forest green carries the large areas, charcoal the cards on it, and
    obsidian only the edges: the top bar, the foot and the menus. Gold marks what to press and
-   what to look at. Mint and coral only ever mean gain and loss. */
+   what to look at. Mint and coral only ever mean gain and loss. This is the default. The other
+   color themes are in palettes.css. */
 @layer base {
   :root,
   :root[data-theme='light'] .inverse,
@@ -22,6 +23,7 @@
     --secondary-foreground: 43 23% 93.9%; /* #F3F1EC */
     --muted: 156 41% 23.1%; /* #235340 */
     --muted-foreground: 144 7% 72.5%; /* #B4BEB8, sage-grey a shade lighter */
+    --muted-deep: 150 6.3% 62.7%; /* #9AA6A0, sage-grey as chosen */
     --accent: 158 38% 28.6%; /* #2d6550 */
     --accent-foreground: 43 23% 93.9%; /* #F3F1EC */
     --border: 155 31% 24.9%; /* #2c5343 */
@@ -104,10 +106,10 @@
     line-height: 1.05;
   }
 
-  /* Sage-grey as chosen, where it sits on charcoal or obsidian. On the greens it is a shade lighter, to stay readable. */
+  /* Quiet text can be quieter on charcoal and obsidian than on the theme's own color, and still be read. */
   :root:not([data-theme='light']) .bg-card:not(.inverse),
   :root:not([data-theme='light']) .edge {
-    --muted-foreground: 150 6.3% 62.7%;
+    --muted-foreground: var(--muted-deep);
   }
 
   .edge {
@@ -126,7 +128,7 @@
     background-image: linear-gradient(to bottom, hsl(var(--sheen)) 0, hsl(var(--sheen) / 0) 30rem);
   }
 
-  /* Gold in the dark theme and forest in the light one. For the main action, and for money at work. */
+  /* The theme's metal in the dark, and its deep color in the light. For the main action, and for money at work. */
   .gilt {
     background-image: linear-gradient(135deg, hsl(var(--gilt-from)), hsl(var(--gilt-to)));
   }

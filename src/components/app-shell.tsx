@@ -6,7 +6,7 @@ import { CardsThree, ChartLineUp, ClockCounterClockwise, Question, Wallet } from
 import { Logo } from './icons';
 import { MarketBar } from './market-bar';
 import { PriceStatus } from './price-status';
-import { ThemeSwitch } from './theme-switch';
+import { ThemeMenu } from './theme-menu';
 import { TourProvider, useTour } from './tour';
 import { cn } from '@/lib/utils';
 
@@ -58,7 +58,7 @@ function Shell({ children }: { children: React.ReactNode }) {
               ))}
             </nav>
             <div className="ml-auto flex shrink-0 items-center gap-1">
-              <ThemeSwitch />
+              <ThemeMenu />
               <button type="button" data-tour="help" onClick={tour.start} className="flex h-10 items-center gap-1.5 rounded-full px-4 font-medium transition-colors hover:bg-muted">
                 <Question size={20} aria-hidden /> Tour
               </button>

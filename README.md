@@ -21,7 +21,7 @@ StockWise doesn't predict prices or tell you what to buy. It is for learning and
 - **Coach:** optional AI answers to beginner questions, and a second opinion on your reasoning.
 - **Tour:** a short first-visit tour that can be skipped, and started again from the top bar.
 
-It opens in forest green, charcoal and gold. The switch in the top bar changes to light, and is remembered.
+It opens in forest green, charcoal and gold. The theme menu in the top bar has four more color themes (oxblood, sapphire, aubergine and espresso), each in dark and light, and remembers the choice.
 
 ## How it works
 

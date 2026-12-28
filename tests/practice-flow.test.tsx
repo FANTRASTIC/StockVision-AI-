@@ -8,7 +8,7 @@ import { AccountProvider } from '@/components/account-provider';
 import { AskCoach } from '@/components/ask-coach';
 import { LessonBench } from '@/components/learn/lesson-bench';
 import { MarketBar } from '@/components/market-bar';
-import { ThemeSwitch } from '@/components/theme-switch';
+import { ThemeMenu } from '@/components/theme-menu';
 import { PriceStatus } from '@/components/price-status';
 import { refreshQuotes } from '@/hooks/use-market';
 import { THEME_SCRIPT } from '@/lib/theme';
@@ -290,13 +290,23 @@ it('a failed refresh is admitted, keeps the older prices, and can be tried again
   expect(screen.getByText(/You’re seeing prices from/)).toBeTruthy();
 });
 
-it('dark is the default, and a switch to light is remembered', async () => {
+it('forest in the dark is the default, and another theme is remembered before the next paint', async () => {
   const user = userEvent.setup();
-  render(<ThemeSwitch />);
-  expect(document.documentElement.dataset.theme).toBeUndefined();
-  await user.click(screen.getByRole('button', { name: 'Switch to light mode' }));
-  expect(document.documentElement.dataset.theme).toBe('light');
-  expect(localStorage.getItem('stockwise.theme')).toBe('light');
-  await user.click(screen.getByRole('button', { name: 'Switch to dark mode' }));
-  expect(document.documentElement.dataset.theme).toBeUndefined();
+  const root = document.documentElement.dataset;
+  render(<ThemeMenu />);
+  expect({ ...root }).toEqual({});
+  await user.click(screen.getByRole('button', { name: 'Theme' }));
+  await user.click(await screen.findByRole('button', { name: /^Oxblood/ }));
+  await user.click(screen.getByRole('button', { name: 'Light' }));
+  expect({ ...root }).toEqual({ palette: 'oxblood', theme: 'light' });
+  delete root.palette;
+  delete root.theme;
+  new Function(THEME_SCRIPT)();
+  expect({ ...root }).toEqual({ palette: 'oxblood', theme: 'light' });
+  await user.click(screen.getByRole('button', { name: /^Forest/ }));
+  await user.click(screen.getByRole('button', { name: 'Dark' }));
+  expect({ ...root }).toEqual({});
+  localStorage.setItem('stockwise.palette', 'made-up');
+  new Function(THEME_SCRIPT)();
+  expect({ ...root }).toEqual({});
 });

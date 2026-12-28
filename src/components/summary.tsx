@@ -152,8 +152,8 @@ function GainChart({ line, loading }: { line: GainPoint[]; loading: boolean }) {
       </div>
       <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm tabular-nums text-muted-foreground">
         <li>{at === null ? `Since ${began}` : day(shown.t)}</li>
-        <li className="flex items-center gap-2"><span aria-hidden className="w-5 border-t-[3px]" style={{ borderColor: color }} />You <span className={cn('whitespace-nowrap font-semibold', tone(shown.you))}>{signedMoney(shown.you)}</span></li>
-        <li className="flex items-center gap-2"><span aria-hidden className="w-5 border-t-2 border-dotted border-signal" />Same money in the <Term k="sp500">S&P 500 fund</Term> <span className={cn('whitespace-nowrap font-semibold', tone(shown.fund))}>{signedMoney(shown.fund)}</span></li>
+        <li className="flex items-center gap-2"><span aria-hidden className="w-5 shrink-0 border-t-[3px]" style={{ borderColor: color }} />You <span className={cn('whitespace-nowrap font-semibold', tone(shown.you))}>{signedMoney(shown.you)}</span></li>
+        <li className="flex items-center gap-2"><span aria-hidden className="w-5 shrink-0 border-t-2 border-dotted border-signal" />Same money in the <Term k="sp500">S&P 500 fund</Term> <span className={cn('whitespace-nowrap font-semibold', tone(shown.fund))}>{signedMoney(shown.fund)}</span></li>
       </ul>
     </>
   );

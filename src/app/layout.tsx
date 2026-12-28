@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import '@fontsource-variable/cormorant-garamond/wght.css';
 import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import './globals.css';
+import './palettes.css';
 import { AccountProvider } from '@/components/account-provider';
 import { AppShell } from '@/components/app-shell';
 import { MotionSettings } from '@/components/motion';

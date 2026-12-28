@@ -1,0 +1,263 @@
+/* The other color themes. Each is one deep color, one metal, ivory text and near-black edges,
+   and sets the same tokens as the green in globals.css, dark first and then light. The color
+   for losses differs between them, so it never blends with the theme's own red or copper. */
+
+/* Wine red and rose gold */
+:root[data-palette='oxblood'],
+:root[data-palette='oxblood'][data-theme='light'] .inverse,
+:root[data-palette='oxblood'][data-theme='light'] .edge {
+  --background: 349 53% 19.0%; /* #4A1720 */
+  --foreground: 27 31% 94.3%; /* #F5F0EC */
+  --card: 350 27% 8.6%; /* #1C1012 */
+  --card-foreground: 27 31% 94.3%; /* #F5F0EC */
+  --popover: 345 17% 4.7%; /* #0E0A0B */
+  --popover-foreground: 27 31% 94.3%; /* #F5F0EC */
+  --primary: 16 42% 63.3%; /* #C98F7A */
+  --primary-foreground: 345 17% 4.7%; /* #0E0A0B */
+  --secondary: 350 48% 28.0%; /* #6A2530 */
+  --secondary-foreground: 27 31% 94.3%; /* #F5F0EC */
+  --muted: 350 48% 28.0%; /* #6A2530 */
+  --muted-foreground: 5 21% 76.7%; /* #D0B9B7 */
+  --accent: 349 42% 34.5%; /* #7D3340 */
+  --accent-foreground: 27 31% 94.3%; /* #F5F0EC */
+  --border: 349 36% 29.4%; /* #66303A */
+  --input: 355 19% 61.6%; /* #B08A8D */
+  --signal: 17 58% 81.4%; /* #EBC4B4 */
+  --ring: 17 58% 81.4%; /* #EBC4B4 */
+  --grid: 349 22% 14.1%; /* #2C1C1F */
+  --up: 149 70% 69.8%; /* #7CE8B0 */
+  --down: 26 100% 67.1%; /* #FF9F57 */
+  --sheen: 350 48% 28.0%; /* #6A2530 */
+  --muted-deep: 3 10% 64.1%; /* #AD9B9A */
+  --gilt-from: 17 58% 81.4%; /* #EBC4B4 */
+  --gilt-to: 16 42% 63.3%; /* #C98F7A */
+  --edge: 345 17% 4.7%; /* #0E0A0B */
+  --scrim: 345 17% 4.7%; /* #0E0A0B */
+}
+
+:root[data-palette='oxblood'][data-theme='light'],
+:root[data-palette='oxblood']:not([data-theme='light']) .inverse {
+  --background: 24 36% 94.5%; /* #F6F0EC */
+  --foreground: 350 27% 8.6%; /* #1C1012 */
+  --card: 30 60% 98.0%; /* #FDFAF7 */
+  --card-foreground: 350 27% 8.6%; /* #1C1012 */
+  --popover: 30 60% 98.0%; /* #FDFAF7 */
+  --popover-foreground: 350 27% 8.6%; /* #1C1012 */
+  --primary: 350 54% 22.9%; /* #5A1B26 */
+  --primary-foreground: 27 31% 94.3%; /* #F5F0EC */
+  --secondary: 14 31% 89.2%; /* #ECDFDB */
+  --secondary-foreground: 350 27% 8.6%; /* #1C1012 */
+  --muted: 14 31% 89.2%; /* #ECDFDB */
+  --muted-foreground: 5 13% 35.5%; /* #66514F */
+  --accent: 14 26% 83.5%; /* #E0CFCA */
+  --accent-foreground: 350 27% 8.6%; /* #1C1012 */
+  --border: 17 25% 83.3%; /* #DFD0CA */
+  --input: 6 8% 52.2%; /* #8F7D7B */
+  --signal: 14 24% 37.8%; /* #785449 */
+  --ring: 14 24% 37.8%; /* #785449 */
+  --grid: 21 32% 91.4%; /* #F0E7E2 */
+  --up: 151 75% 23.9%; /* #0F6B3F */
+  --down: 20 100% 34.5%; /* #B03A00 */
+  --sheen: 14 31% 89.2%; /* #ECDFDB */
+  --gilt-from: 350 49% 32.2%; /* #7A2A38 */
+  --gilt-to: 350 54% 22.9%; /* #5A1B26 */
+}
+
+:root[data-palette='oxblood'][data-theme='light'] .edge {
+  --edge: 350 54% 22.9%;
+}
+
+/* Royal navy and champagne */
+:root[data-palette='sapphire'],
+:root[data-palette='sapphire'][data-theme='light'] .inverse,
+:root[data-palette='sapphire'][data-theme='light'] .edge {
+  --background: 219 56% 19.4%; /* #16294D */
+  --foreground: 50 19% 93.7%; /* #F2F1EC */
+  --card: 221 39% 9.6%; /* #0F1522 */
+  --card-foreground: 50 19% 93.7%; /* #F2F1EC */
+  --popover: 222 36% 5.5%; /* #090C13 */
+  --popover-foreground: 50 19% 93.7%; /* #F2F1EC */
+  --primary: 41 44% 62.2%; /* #C9AE74 */
+  --primary-foreground: 222 36% 5.5%; /* #090C13 */
+  --secondary: 219 54% 30.0%; /* #234076 */
+  --secondary-foreground: 50 19% 93.7%; /* #F2F1EC */
+  --muted: 219 54% 30.0%; /* #234076 */
+  --muted-foreground: 217 24% 75.9%; /* #B3BED0 */
+  --accent: 219 51% 35.9%; /* #2D4D8A */
+  --accent-foreground: 50 19% 93.7%; /* #F2F1EC */
+  --border: 219 44% 30.6%; /* #2C4470 */
+  --input: 219 27% 60.4%; /* #7F92B5 */
+  --signal: 43 66% 79.4%; /* #EDD9A8 */
+  --ring: 43 66% 79.4%; /* #EDD9A8 */
+  --grid: 221 32% 15.5%; /* #1B2334 */
+  --up: 149 70% 69.8%; /* #7CE8B0 */
+  --down: 9 100% 78.0%; /* #FFA08F */
+  --sheen: 219 54% 30.0%; /* #234076 */
+  --muted-deep: 218 18% 65.9%; /* #98A4B8 */
+  --gilt-from: 43 66% 79.4%; /* #EDD9A8 */
+  --gilt-to: 41 44% 62.2%; /* #C9AE74 */
+  --edge: 222 36% 5.5%; /* #090C13 */
+  --scrim: 222 36% 5.5%; /* #090C13 */
+}
+
+:root[data-palette='sapphire'][data-theme='light'],
+:root[data-palette='sapphire']:not([data-theme='light']) .inverse {
+  --background: 60 10% 93.9%; /* #F1F1EE */
+  --foreground: 221 39% 9.6%; /* #0F1522 */
+  --card: 60 20% 98.0%; /* #FBFBF9 */
+  --card-foreground: 221 39% 9.6%; /* #0F1522 */
+  --popover: 60 20% 98.0%; /* #FBFBF9 */
+  --popover-foreground: 221 39% 9.6%; /* #0F1522 */
+  --primary: 220 56% 24.1%; /* #1B3260 */
+  --primary-foreground: 50 19% 93.7%; /* #F2F1EC */
+  --secondary: 214 27% 89.8%; /* #DEE4EC */
+  --secondary-foreground: 221 39% 9.6%; /* #0F1522 */
+  --muted: 214 27% 89.8%; /* #DEE4EC */
+  --muted-foreground: 218 16% 36.1%; /* #4D586B */
+  --accent: 216 26% 85.1%; /* #CFD7E3 */
+  --accent-foreground: 221 39% 9.6%; /* #0F1522 */
+  --border: 213 11% 84.5%; /* #D3D7DC */
+  --input: 216 11% 53.5%; /* #7C8695 */
+  --signal: 43 58% 28.2%; /* #725A1E */
+  --ring: 43 58% 28.2%; /* #725A1E */
+  --grid: 200 8% 92.4%; /* #EAECED */
+  --up: 151 75% 23.9%; /* #0F6B3F */
+  --down: 4 64% 40.8%; /* #AB2F25 */
+  --sheen: 214 27% 89.8%; /* #DEE4EC */
+  --gilt-from: 219 52% 34.5%; /* #2A4A86 */
+  --gilt-to: 220 56% 24.1%; /* #1B3260 */
+}
+
+:root[data-palette='sapphire'][data-theme='light'] .edge {
+  --edge: 220 56% 24.1%;
+}
+
+/* Deep purple and antique gold */
+:root[data-palette='aubergine'],
+:root[data-palette='aubergine'][data-theme='light'] .inverse,
+:root[data-palette='aubergine'][data-theme='light'] .edge {
+  --background: 286 33% 18.6%; /* #38203F */
+  --foreground: 345 15% 94.9%; /* #F4F0F1 */
+  --card: 280 21% 8.4%; /* #17111A */
+  --card-foreground: 345 15% 94.9%; /* #F4F0F1 */
+  --popover: 276 22% 4.5%; /* #0C090E */
+  --popover-foreground: 345 15% 94.9%; /* #F4F0F1 */
+  --primary: 41 46% 52.5%; /* #BE9A4E */
+  --primary-foreground: 276 22% 4.5%; /* #0C090E */
+  --secondary: 286 32% 28.6%; /* #553260 */
+  --secondary-foreground: 345 15% 94.9%; /* #F4F0F1 */
+  --muted: 286 32% 28.6%; /* #553260 */
+  --muted-foreground: 290 14% 74.9%; /* #C5B6C8 */
+  --accent: 285 28% 34.7%; /* #654071 */
+  --accent-foreground: 345 15% 94.9%; /* #F4F0F1 */
+  --border: 289 26% 27.6%; /* #523459 */
+  --input: 285 13% 58.4%; /* #9C87A3 */
+  --signal: 43 67% 70.6%; /* #E6C982 */
+  --ring: 43 67% 70.6%; /* #E6C982 */
+  --grid: 282 19% 13.5%; /* #251C29 */
+  --up: 149 70% 69.8%; /* #7CE8B0 */
+  --down: 4 100% 79.8%; /* #FF9F98 */
+  --sheen: 286 32% 28.6%; /* #553260 */
+  --muted-deep: 284 8% 63.3%; /* #A59AA9 */
+  --gilt-from: 43 67% 70.6%; /* #E6C982 */
+  --gilt-to: 41 46% 52.5%; /* #BE9A4E */
+  --edge: 276 22% 4.5%; /* #0C090E */
+  --scrim: 276 22% 4.5%; /* #0C090E */
+}
+
+:root[data-palette='aubergine'][data-theme='light'],
+:root[data-palette='aubergine']:not([data-theme='light']) .inverse {
+  --background: 330 15% 94.9%; /* #F4F0F2 */
+  --foreground: 280 21% 8.4%; /* #17111A */
+  --card: 330 25% 98.4%; /* #FCFAFB */
+  --card-foreground: 280 21% 8.4%; /* #17111A */
+  --popover: 330 25% 98.4%; /* #FCFAFB */
+  --popover-foreground: 280 21% 8.4%; /* #17111A */
+  --primary: 285 35% 22.9%; /* #45264F */
+  --primary-foreground: 345 15% 94.9%; /* #F4F0F1 */
+  --secondary: 295 19% 88.4%; /* #E6DCE7 */
+  --secondary-foreground: 280 21% 8.4%; /* #17111A */
+  --muted: 295 19% 88.4%; /* #E6DCE7 */
+  --muted-foreground: 287 11% 35.1%; /* #5F5063 */
+  --accent: 292 17% 82.9%; /* #D9CCDB */
+  --accent-foreground: 280 21% 8.4%; /* #17111A */
+  --border: 305 13% 83.3%; /* #DACFD9 */
+  --input: 293 7% 51.6%; /* #8A7B8C */
+  --signal: 40 61% 28.2%; /* #74561C */
+  --ring: 40 61% 28.2%; /* #74561C */
+  --grid: 310 15% 92.2%; /* #EEE8ED */
+  --up: 151 75% 23.9%; /* #0F6B3F */
+  --down: 3 65% 41.6%; /* #AF2B25 */
+  --sheen: 295 19% 88.4%; /* #E6DCE7 */
+  --gilt-from: 286 32% 33.3%; /* #633A70 */
+  --gilt-to: 285 35% 22.9%; /* #45264F */
+}
+
+:root[data-palette='aubergine'][data-theme='light'] .edge {
+  --edge: 285 35% 22.9%;
+}
+
+/* Dark brown and copper */
+:root[data-palette='espresso'],
+:root[data-palette='espresso'][data-theme='light'] .inverse,
+:root[data-palette='espresso'][data-theme='light'] .edge {
+  --background: 21 33% 17.1%; /* #3A271D */
+  --foreground: 37 39% 93.5%; /* #F5F0E8 */
+  --card: 20 24% 7.3%; /* #17110E */
+  --card-foreground: 37 39% 93.5%; /* #F5F0E8 */
+  --popover: 24 24% 4.1%; /* #0D0A08 */
+  --popover-foreground: 37 39% 93.5%; /* #F5F0E8 */
+  --primary: 24 48% 53.5%; /* #C17E50 */
+  --primary-foreground: 24 24% 4.1%; /* #0D0A08 */
+  --secondary: 21 33% 26.5%; /* #5A3D2D */
+  --secondary-foreground: 37 39% 93.5%; /* #F5F0E8 */
+  --muted: 21 33% 26.5%; /* #5A3D2D */
+  --muted-foreground: 26 21% 74.1%; /* #CBBBAF */
+  --accent: 21 31% 32.4%; /* #6C4B39 */
+  --accent-foreground: 37 39% 93.5%; /* #F5F0E8 */
+  --border: 21 28% 26.7%; /* #573E31 */
+  --input: 23 17% 56.7%; /* #A38C7E */
+  --signal: 26 72% 74.5%; /* #EDB88F */
+  --ring: 26 72% 74.5%; /* #EDB88F */
+  --grid: 21 23% 11.8%; /* #251C17 */
+  --up: 149 70% 69.8%; /* #7CE8B0 */
+  --down: 349 100% 78.4%; /* #FF91A6 */
+  --sheen: 21 33% 26.5%; /* #5A3D2D */
+  --muted-deep: 26 12% 61.4%; /* #A89B91 */
+  --gilt-from: 26 72% 74.5%; /* #EDB88F */
+  --gilt-to: 24 48% 53.5%; /* #C17E50 */
+  --edge: 24 24% 4.1%; /* #0D0A08 */
+  --scrim: 24 24% 4.1%; /* #0D0A08 */
+}
+
+:root[data-palette='espresso'][data-theme='light'],
+:root[data-palette='espresso']:not([data-theme='light']) .inverse {
+  --background: 35 38% 93.7%; /* #F5F0E9 */
+  --foreground: 20 24% 7.3%; /* #17110E */
+  --card: 34 64% 97.8%; /* #FDFAF6 */
+  --card-foreground: 20 24% 7.3%; /* #17110E */
+  --popover: 34 64% 97.8%; /* #FDFAF6 */
+  --popover-foreground: 20 24% 7.3%; /* #17110E */
+  --primary: 21 37% 21.2%; /* #4A3022 */
+  --primary-foreground: 37 39% 93.5%; /* #F5F0E8 */
+  --secondary: 33 33% 87.1%; /* #E9DFD3 */
+  --secondary-foreground: 20 24% 7.3%; /* #17110E */
+  --muted: 33 33% 87.1%; /* #E9DFD3 */
+  --muted-foreground: 24 15% 32.4%; /* #5F5046 */
+  --accent: 32 29% 81.2%; /* #DDD0C1 */
+  --accent-foreground: 20 24% 7.3%; /* #17110E */
+  --border: 31 27% 81.8%; /* #DDD1C4 */
+  --input: 27 12% 48.8%; /* #8C7B6D */
+  --signal: 25 61% 32.5%; /* #864A20 */
+  --ring: 25 61% 32.5%; /* #864A20 */
+  --grid: 33 36% 90.2%; /* #EFE7DD */
+  --up: 151 75% 23.9%; /* #0F6B3F */
+  --down: 347 70% 41.4%; /* #B3203F */
+  --sheen: 33 33% 87.1%; /* #E9DFD3 */
+  --gilt-from: 22 38% 30.4%; /* #6B4630 */
+  --gilt-to: 21 37% 21.2%; /* #4A3022 */
+}
+
+:root[data-palette='espresso'][data-theme='light'] .edge {
+  --edge: 21 37% 21.2%;
+}
