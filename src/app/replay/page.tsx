@@ -87,13 +87,13 @@ function Intro({ onStart, error }: { onStart: () => void; error: string | null }
         <Button size="lg" onClick={onStart} className="mt-5">Deal me a year</Button>
       </div>
       {/* A year whose first months are known and whose rest is not. */}
-      <div className="hidden aspect-[5/7] flex-col justify-between rounded-lg bg-card p-5 md:flex" aria-hidden>
-        <span className="font-headline text-3xl">????</span>
+      <div className="hidden aspect-[5/7] flex-col justify-between rounded-lg border bg-card p-5 md:flex" aria-hidden>
+        <span className="font-headline text-4xl">????</span>
         <svg viewBox="0 0 100 60" fill="none" className="bg-graph w-full">
           <path d="M0 34L8 28L16 32L24 20L32 25L40 16" stroke="hsl(var(--foreground))" strokeWidth="1.8" strokeLinejoin="round" />
           <path d="M40 16L100 6M40 16L100 54" stroke="hsl(var(--signal))" strokeWidth="1.4" strokeDasharray="3 3" />
         </svg>
-        <span className="self-end font-headline text-3xl [transform:rotate(180deg)]">????</span>
+        <span className="self-end font-headline text-4xl [transform:rotate(180deg)]">????</span>
       </div>
     </section>
   );
@@ -151,7 +151,7 @@ function Game({ market, weeks, onAgain }: { market: (typeof MARKETS)[number]; we
         <Lines rows={rows} total={weeks.fund.length} label={`Week ${game.week + 1}. The fund is ${signedPercent(since(weeks.fund), 0)} and the company ${signedPercent(since(weeks.company), 0)} since week 1.`} lines={[['fund', FUND], ['company', OTHER]]} />
       </section>
 
-      <section aria-label="Your choices" className="space-y-6 rounded-lg bg-card p-6">
+      <section aria-label="Your choices" className="space-y-6 rounded-lg border bg-card p-6">
         <div>
           <p className="text-muted-foreground">Your money</p>
           <p className="text-4xl font-medium tracking-tight tabular-nums">{money(total)}</p>
@@ -219,7 +219,7 @@ function Ending({ market, weeks, game, onAgain }: { market: (typeof MARKETS)[num
       <section className="grid items-center gap-8 md:grid-cols-[13rem_minmax(0,1fr)] lg:gap-14">
         {/* The year, turned up at last. */}
         <Deal className="w-44 md:w-auto">
-          <div className="inverse flex aspect-[5/7] flex-col rounded-lg bg-card text-foreground">
+          <div className="inverse flex aspect-[5/7] flex-col rounded-lg border bg-card text-foreground">
             <p className="px-4 pt-3 text-2xl font-semibold">{market.company}</p>
             <div className="bg-graph my-3 flex flex-1 py-3"><Spark points={weeks.company} mark={weeks.company[0]} width={2} className="h-full w-full" /></div>
             <p className="px-4 pb-3 text-sm">{name}, the hidden company</p>
@@ -227,7 +227,7 @@ function Ending({ market, weeks, game, onAgain }: { market: (typeof MARKETS)[num
         </Deal>
         <div>
           <p className="text-lg text-muted-foreground">It was</p>
-          <h2 className="font-headline text-4xl sm:text-6xl">{market.when}</h2>
+          <h2 className="font-headline text-5xl sm:text-7xl">{market.when}</h2>
           <p className="mt-4 max-w-2xl text-lg">{market.story}</p>
         </div>
       </section>

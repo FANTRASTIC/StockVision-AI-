@@ -8,8 +8,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['"Figtree Variable"', 'sans-serif'],
-        headline: ['"Newsreader Variable"', 'Georgia', 'serif'],
+        body: ['"Plus Jakarta Sans Variable"', 'sans-serif'],
+        headline: ['"Cormorant Garamond Variable"', 'Georgia', 'serif'],
       },
       colors: {
         background: 'hsl(var(--background))',

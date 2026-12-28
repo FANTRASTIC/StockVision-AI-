@@ -19,7 +19,6 @@ export function TradeCard({ trade, quote, className }: { trade: Trade; quote?: Q
   return (
     <Flip
       className={cn('h-72 w-48', className)}
-      faceClassName="bg-secondary group-hover:bg-border"
       front={
         <>
           <span className="flex items-baseline justify-between px-4 pt-3.5">
@@ -27,7 +26,7 @@ export function TradeCard({ trade, quote, className }: { trade: Trade; quote?: Q
             <span className="text-sm text-muted-foreground">{verb}</span>
           </span>
           <span className="truncate px-4 text-sm text-muted-foreground">{name}</span>
-          <span className="bg-graph mt-3 bg-card flex flex-1 py-3">
+          <span className="bg-graph mt-3 bg-background flex flex-1 py-3">
             {quote ? <Spark points={quote.month} mark={trade.price} width={2} className="h-full w-full" /> : <span className="m-auto text-sm text-muted-foreground">No price now</span>}
           </span>
           <span className="px-4 pb-3.5 pt-3">

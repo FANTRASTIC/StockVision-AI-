@@ -27,7 +27,7 @@ export function Lab({ lesson, at }: { lesson: Lesson; at: number }) {
   const Bench = LABS[lesson.id];
   return (
     <section aria-label="Try it" data-lab>
-      <h2 className="font-headline text-2xl">Try it on real prices</h2>
+      <h2 className="font-headline text-3xl">Try it on real prices</h2>
       <p aria-live="polite" className="mb-6 mt-2 min-h-14 text-lg text-muted-foreground">{lesson.cards[at].now}</p>
       <Bench />
     </section>

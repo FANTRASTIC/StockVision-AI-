@@ -31,9 +31,9 @@ export default function LearnPage() {
                 <Link href={`/learn/${lesson.id}`} className="group block rounded-lg">
                   <Deal delay={i * 0.06}>
                     {/* A finished card lies face up, in the opposite theme. */}
-                    <span className={cn('flex aspect-[5/7] flex-col rounded-lg bg-card p-4 text-foreground transition-colors group-hover:bg-secondary', finished && 'inverse', isNext && 'bg-secondary')}>
+                    <span className={cn('flex aspect-[5/7] flex-col rounded-lg border bg-card p-4 text-foreground transition-colors group-hover:border-signal', finished && 'inverse', isNext && 'border-signal')}>
                       <span className="flex items-baseline justify-between">
-                        <span className="font-headline text-3xl">{i + 1}</span>
+                        <span className="font-headline text-4xl">{i + 1}</span>
                         <span className={cn('text-sm', isNext ? 'font-semibold text-signal' : 'text-muted-foreground')}>{isNext ? (done ? 'Up next' : 'Start here') : finished ? 'Finished' : `${lesson.cards.length} cards`}</span>
                       </span>
                       <LessonArt id={lesson.id} className="m-auto w-full max-w-36 p-2" />
@@ -49,12 +49,12 @@ export default function LearnPage() {
       </section>
 
       <section id="ask" aria-labelledby="ask-title" className="mt-20 scroll-mt-4">
-        <h2 id="ask-title" className="mb-4 font-headline text-3xl">Ask a question</h2>
+        <h2 id="ask-title" className="mb-4 font-headline text-4xl">Ask a question</h2>
         <AskCoach />
       </section>
 
       <section aria-labelledby="words" className="mt-20">
-        <h2 id="words" className="font-headline text-3xl">Market words</h2>
+        <h2 id="words" className="font-headline text-4xl">Market words</h2>
         <p className="mt-1 text-muted-foreground">Guess what each one means, then turn it over.</p>
         <ul className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-4 xl:grid-cols-5">
           {Object.values(GLOSSARY).map(([name, meaning]) => (
@@ -62,7 +62,7 @@ export default function LearnPage() {
               <Flip
                 className="h-48 lg:h-44"
                 faceClassName="justify-between p-4"
-                front={<span className="font-headline text-2xl">{name}</span>}
+                front={<span className="font-headline text-3xl">{name}</span>}
                 back={<><span className="text-sm leading-snug sm:text-base sm:leading-snug">{meaning}</span><span className="text-sm font-semibold">{name}</span></>}
               />
             </li>

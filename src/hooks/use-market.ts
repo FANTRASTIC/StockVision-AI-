@@ -1,17 +1,20 @@
 'use client';
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react';
+import type { Market } from '@/lib/market/status';
 import type { HistoryRange, PricePoint, Quote } from '@/lib/market/types';
 
 type Quotes = Record<string, Quote>;
 const REFRESH_MS = 60_000;
 
-/** Fresh quotes for a trade. For showing prices, use `useQuotes`. */
-export async function fetchQuotes(tickers?: string[]): Promise<Quotes> {
+async function fetchMarket(tickers?: string[]): Promise<{ quotes: Quotes; missing: string[] }> {
   const res = await fetch(tickers ? `/api/quotes?symbols=${tickers.join(',')}` : '/api/quotes');
   const body = await res.json().catch(() => ({}));
-  return body.quotes ?? {};
+  return { quotes: body.quotes ?? {}, missing: body.missing ?? [] };
 }
+
+/** Fresh quotes for a trade. For showing prices, use `useQuotes`. */
+export const fetchQuotes = async (tickers: string[]) => (await fetchMarket(tickers)).quotes;
 
 export async function fetchHistory(ticker: string, range: HistoryRange, signal?: AbortSignal): Promise<PricePoint[]> {
   const res = await fetch(`/api/stock/${ticker}?range=${range}`, { signal });
@@ -21,33 +24,45 @@ export async function fetchHistory(ticker: string, range: HistoryRange, signal?:
 }
 
 /** One set of quotes for the whole page: the market bar, the list, the chart and the portfolio read the same one. */
-type Market = { quotes: Quotes; loading: boolean };
-const EMPTY: Market = { quotes: {}, loading: true };
+const EMPTY: Market = { quotes: {}, loading: true, failed: false, missing: [], updatedAt: null };
 let market = EMPTY;
 let timer: ReturnType<typeof setInterval> | undefined;
+let triedAt = 0;
 const listeners = new Set<() => void>();
 
-async function refresh() {
+export async function refreshQuotes() {
   const round = timer;
-  const fresh = await fetchQuotes().catch(() => ({}));
+  triedAt = Date.now();
+  const { quotes, missing } = await fetchMarket().catch(() => ({ quotes: {}, missing: [] }));
   if (round !== timer) return; // Everyone left, or a new round began, while this was on its way.
-  // A failed refresh keeps the prices already on screen; each shows its own time.
-  market = { quotes: { ...market.quotes, ...fresh }, loading: false };
+  const failed = Object.keys(quotes).length === 0;
+  // A failed refresh keeps the prices already on screen, and the page says so.
+  market = {
+    quotes: { ...market.quotes, ...quotes },
+    loading: false,
+    failed,
+    missing,
+    updatedAt: failed ? market.updatedAt : Date.now(),
+  };
   listeners.forEach((tell) => tell());
 }
 
-const refreshIfVisible = () => document.visibilityState === 'visible' && refresh();
+const refreshIfVisible = () => document.visibilityState === 'visible' && refreshQuotes();
+/** Coming back to a tab that slept: don't make people look at old prices for up to a minute. */
+const onReturn = () => Date.now() - triedAt >= REFRESH_MS && refreshIfVisible();
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
   if (listeners.size === 1) {
     timer = setInterval(refreshIfVisible, REFRESH_MS);
-    refresh();
+    document.addEventListener('visibilitychange', onReturn);
+    refreshQuotes();
   }
   return () => {
     listeners.delete(listener);
     if (listeners.size === 0) {
       clearInterval(timer);
+      document.removeEventListener('visibilitychange', onReturn);
       timer = undefined;
       market = EMPTY;
     }

@@ -15,11 +15,11 @@ export function Flip({ front, back, className, faceClassName }: { front: React.R
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={{ duration: 0.45, ease: [0.4, 0, 0.2, 1] }}
       >
-        <span aria-hidden={flipped} className={cn(FACE, 'transition-colors group-hover:bg-secondary', faceClassName)}>{front}</span>
+        <span aria-hidden={flipped} className={cn(FACE, 'transition-colors group-hover:border-signal', faceClassName)}>{front}</span>
         <span aria-hidden={!flipped} className={cn(FACE, 'inverse [transform:rotateY(180deg)]', faceClassName)}>{back}</span>
       </motion.span>
     </button>
   );
 }
 
-const FACE = 'absolute inset-0 flex flex-col overflow-hidden rounded-lg bg-card text-foreground [backface-visibility:hidden]';
+const FACE = 'absolute inset-0 flex flex-col overflow-hidden rounded-lg border bg-card text-foreground [backface-visibility:hidden]';

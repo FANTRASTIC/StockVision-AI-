@@ -17,7 +17,7 @@ export function MarketBar() {
   const fund = quotes[BENCHMARK];
 
   return (
-    <section aria-label="Market today" data-tour="market" className="bg-card">
+    <section aria-label="Market today" data-tour="market" className="border-y">
       <div className="no-scrollbar mx-auto flex h-16 max-w-[88rem] items-stretch overflow-x-auto lg:px-8">
         {loading ? (
           <div className="flex items-center gap-8 px-4 lg:px-0">

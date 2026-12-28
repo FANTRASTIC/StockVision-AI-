@@ -109,7 +109,7 @@ export function Deck({ lesson, onMove }: { lesson: Lesson; onMove?: (at: number)
           <ArrowLeft size={18} aria-hidden /> Back
         </button>
         <span className="text-sm tabular-nums text-muted-foreground">{at + 1} of {total}</span>
-        <button type="button" onClick={() => go(1)} disabled={isLast} className="flex items-center gap-2 rounded-full bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:invisible">
+        <button type="button" onClick={() => go(1)} disabled={isLast} className="flex items-center gap-2 rounded-full gilt px-6 py-3 font-semibold text-primary-foreground transition-colors hover:brightness-110 disabled:invisible">
           Next <ArrowRight size={18} aria-hidden />
         </button>
       </div>
@@ -126,16 +126,16 @@ function Face({ card, onRight }: { card: LessonCard; onRight: () => void }) {
       <Flip
         className="h-[27rem]"
         faceClassName="justify-between p-6 sm:p-8"
-        front={<><span className="font-headline text-4xl sm:text-5xl">{name}</span><span className="text-muted-foreground">Say what you think it means, then turn it over.</span></>}
+        front={<><span className="font-headline text-5xl sm:text-6xl">{name}</span><span className="text-muted-foreground">Say what you think it means, then turn it over.</span></>}
         back={<><span className="text-2xl font-medium leading-snug">{meaning}</span><span className="font-semibold">{name}</span></>}
       />
     );
   }
   return (
-    <div className="min-h-[27rem] rounded-lg bg-card p-6 sm:p-8">
+    <div className="min-h-[27rem] rounded-lg border bg-card p-6 sm:p-8">
       {card.kind === 'idea' && (
         <div className="flex min-h-[22rem] flex-col justify-between gap-8">
-          <h2 className="font-headline text-4xl leading-[1.1] sm:text-5xl sm:leading-[1.05]">{card.title}</h2>
+          <h2 className="font-headline text-5xl leading-[1.1] sm:text-6xl sm:leading-[1.05]">{card.title}</h2>
           <p className="text-xl leading-relaxed">{card.text}</p>
         </div>
       )}
@@ -153,9 +153,9 @@ function Finished({ lesson }: { lesson: Lesson }) {
   const next = LESSONS[LESSONS.indexOf(lesson) + 1];
   return (
     <div className="mt-8 rounded-lg bg-secondary p-5">
-      <p className="font-headline text-2xl">Deck finished</p>
+      <p className="font-headline text-3xl">Deck finished</p>
       <p className="mt-1 text-muted-foreground">You can now {lesson.promise.charAt(0).toLowerCase() + lesson.promise.slice(1)}</p>
-      <Link href={next ? `/learn/${next.id}` : '/learn'} className="mt-4 inline-block rounded-full bg-primary px-5 py-2.5 font-semibold text-primary-foreground transition-colors hover:bg-primary/90">{next ? `Next: ${next.title}` : 'All decks'}</Link>
+      <Link href={next ? `/learn/${next.id}` : '/learn'} className="mt-4 inline-block rounded-full gilt px-5 py-2.5 font-semibold text-primary-foreground transition-colors hover:brightness-110">{next ? `Next: ${next.title}` : 'All decks'}</Link>
     </div>
   );
 }

@@ -17,6 +17,7 @@ import { Textarea } from './ui/textarea';
 import { useCoach } from '@/hooks/use-coach';
 import { fetchHistory, fetchQuotes } from '@/hooks/use-market';
 import { reviewTrade } from '@/lib/feedback';
+import { marketSession } from '@/lib/market/hours';
 import type { Quote } from '@/lib/market/types';
 import { orderProblem, placeOrder, type Order, type Trade } from '@/lib/portfolio';
 import { BENCHMARK, type Stock } from '@/lib/stocks';
@@ -105,9 +106,9 @@ export function TradePanel({ stock, quote, startAmount = '500', startReason = ''
 
   return (
     <section aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`} className="font-headline text-2xl">Trade {stock.name}</h2>
+      <h2 id={`${id}-title`} className="font-headline text-3xl">Trade {stock.name}</h2>
       <p className="mt-1 text-sm tabular-nums text-muted-foreground">
-        {ready ? `${money(account.cash)} practice cash left` : 'Loading your account…'}
+        {ready ? `${money(account.cash)} left to invest` : 'Loading your account…'}
         {held > 0 && `. You own ${shareCount(held)} shares.`}
       </p>
       <form onSubmit={submit} className="mt-5 space-y-5">
@@ -147,7 +148,7 @@ export function TradePanel({ stock, quote, startAmount = '500', startReason = ''
             </div>
             {preview && (
               <p className="text-sm text-muted-foreground">
-                About {shareCount(preview.shares)} <Term k="share">shares</Term> at {money(preview.price)}.
+                About {shareCount(preview.shares)} <Term k="share">shares</Term> at {money(preview.price)}{marketSession(Date.now()).open ? '' : ', the last price before the market closed'}.
               </p>
             )}
           </div>
@@ -201,7 +202,7 @@ function TradeResult({ trade, quote, onClose }: { trade: Trade; quote?: Quote; o
   const canAsk = status?.configured && status.remaining > 0;
   return (
     <section aria-live="polite">
-      <h2 className="font-headline text-2xl">You {trade.side === 'buy' ? 'bought' : 'sold'} {shareCount(trade.shares)} {trade.ticker}</h2>
+      <h2 className="font-headline text-3xl">You {trade.side === 'buy' ? 'bought' : 'sold'} {shareCount(trade.shares)} {trade.ticker}</h2>
       <p className="mt-1 text-sm tabular-nums text-muted-foreground">{money(trade.shares * trade.price)} in total. This is your card for it. Turn it over to see your reason.</p>
       <div className="my-6 flex justify-center"><Deal><TradeCard trade={trade} quote={quote} /></Deal></div>
       <FeedbackList items={trade.feedback} />

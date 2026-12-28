@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alertHit, benchmarkGain, orderProblem, parseAccount, STARTING_CASH, valueAccount } from '@/lib/portfolio';
+import { alertHit, orderProblem, parseAccount, STARTING_CASH, valueAccount } from '@/lib/portfolio';
 import { order, place, start } from './helpers';
 
 describe('placing orders', () => {
@@ -57,17 +57,11 @@ describe('refusing orders', () => {
 describe('valuing', () => {
   it('uses live prices', () => {
     const v = valueAccount(place(start()), { AAPL: 120 });
-    expect(v).toMatchObject({ total: 10_200, gain: 200, gainPercent: 0.02, unpriced: [] });
+    expect(v).toMatchObject({ total: 10_200, invested: 1_200, paid: 1_000, gain: 200, gainPercent: 0.02, unpriced: [] });
   });
 
   it('says which holdings have no price instead of counting them as zero', () => {
     expect(valueAccount(place(start()), {})).toMatchObject({ total: STARTING_CASH, unpriced: ['AAPL'] });
-  });
-
-  it('compares with the S&P 500 fund from the first trade on', () => {
-    const a = place(place(start(), {}, 500), {}, 900);
-    expect(benchmarkGain(a, 550)).toBeCloseTo(0.1);
-    expect(benchmarkGain(start(), 550)).toBeNull();
   });
 });
 

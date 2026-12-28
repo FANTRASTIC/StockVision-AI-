@@ -52,7 +52,7 @@ export function PriceChart({ points, range, label, className = 'h-72 sm:h-96' }:
             cursor={{ stroke: 'hsl(var(--foreground))', strokeWidth: 1 }}
             content={({ active, payload }) =>
               active && payload?.length ? (
-                <div className="rounded-md bg-popover px-3 py-2 text-sm">
+                <div className="rounded-md border bg-popover px-3 py-2 text-sm">
                   <p className="font-semibold tabular-nums">{money(payload[0].payload.close)}</p>
                   <p className="text-muted-foreground">{tooltipDate(payload[0].payload.t)}</p>
                 </div>

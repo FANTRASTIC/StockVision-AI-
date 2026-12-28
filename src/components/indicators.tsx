@@ -161,7 +161,7 @@ function Plot({ title, says, rows, lines, domain, ticks, marks = [], format, axi
                 cursor={{ stroke: 'hsl(var(--foreground))', strokeWidth: 1 }}
                 content={({ active, payload }) =>
                   active && payload?.length ? (
-                    <div className="rounded-md bg-popover px-3 py-2 text-sm">
+                    <div className="rounded-md border bg-popover px-3 py-2 text-sm">
                       {payload.map((p) => <p key={String(p.dataKey)} className="tabular-nums">{p.name}: <span className="font-semibold">{format(Number(p.value))}</span></p>)}
                       <p className="text-muted-foreground">{day(payload[0].payload.t)}</p>
                     </div>

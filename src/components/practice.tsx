@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'react';
 import { useAccount } from './account-provider';
 import { StockPanel } from './stock-panel';
 import { StockPicker } from './stock-picker';
-import { Money, Results } from './summary';
+import { Dashboard, ReadyToInvest } from './summary';
 import { TradeCard } from './trade-card';
 import { TradePanel } from './trade-panel';
 import { Button } from './ui/button';
@@ -42,17 +42,16 @@ export function Practice() {
       {isNew ? (
         <div className="grid items-center gap-x-16 gap-y-10 grid-cols-[minmax(0,1fr)] pb-14 pt-10 sm:pt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
           <div>
-            <h1 className="font-headline text-5xl sm:text-6xl xl:text-7xl">Learn to invest with money that isn’t real</h1>
+            <h1 className="font-headline text-6xl sm:text-7xl xl:text-8xl">Learn to invest with money that isn’t real</h1>
             <p className="mt-5 max-w-md text-lg text-muted-foreground">The prices are. Pick a company, say why you’d buy it, and see what it risks.</p>
             <Button asChild size="lg" className="mt-7"><Link href="/learn/what-is-a-stock">Start with the first lesson</Link></Button>
           </div>
-          <Money />
+          <ReadyToInvest />
         </div>
       ) : (
-        <div className="grid gap-x-16 gap-y-6 grid-cols-[minmax(0,1fr)] pb-14 pt-8 sm:pt-10 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="pb-16 pt-8 sm:pt-12">
           <h1 className="sr-only">Practice</h1>
-          <Money />
-          <div className="self-end"><Results /></div>
+          <Dashboard />
         </div>
       )}
 
@@ -62,12 +61,12 @@ export function Practice() {
           <div className="lg:absolute lg:inset-0"><StockPicker selected={stock.ticker} onSelect={(t) => router.replace(`/?stock=${t}`, { scroll: false })} /></div>
         </div>
         <div ref={chart} data-tour="chart" className="min-w-0 scroll-mt-4"><StockPanel stock={stock} quote={quote} loading={loading} /></div>
-        <div data-tour="trade" className="min-w-0 scroll-mt-4 self-start rounded-lg bg-card p-5 sm:p-6"><TradePanel key={stock.ticker} stock={stock} quote={quote} /></div>
+        <div data-tour="trade" className="min-w-0 scroll-mt-4 self-start rounded-lg border bg-card p-5 sm:p-6"><TradePanel key={stock.ticker} stock={stock} quote={quote} /></div>
       </div>
 
       <section aria-labelledby="cards" data-tour="cards" className="pt-16">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 id="cards" className="font-headline text-2xl">Your cards</h2>
+          <h2 id="cards" className="font-headline text-3xl">Your cards</h2>
           {!isNew && <Link href="/portfolio" className="font-medium underline underline-offset-4">All {account.trades.length} in Portfolio</Link>}
         </div>
         <ul className="no-scrollbar -mx-4 mt-4 flex gap-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:px-0">

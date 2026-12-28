@@ -1,8 +1,7 @@
 import type { Metadata, Viewport } from 'next';
-import '@fontsource-variable/newsreader/opsz.css';
-import '@fontsource-variable/figtree/wght.css';
+import '@fontsource-variable/cormorant-garamond/wght.css';
+import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import './globals.css';
-import './tones.css';
 import { AccountProvider } from '@/components/account-provider';
 import { AppShell } from '@/components/app-shell';
 import { MotionSettings } from '@/components/motion';
@@ -14,7 +13,7 @@ export const metadata: Metadata = {
   description: 'A practice-trading coach for beginners. Trade real companies at real prices with pretend money, and get plain-words feedback on every trade.',
 };
 
-export const viewport: Viewport = { themeColor: '#1a4034' };
+export const viewport: Viewport = { themeColor: '#0b0d0c' };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

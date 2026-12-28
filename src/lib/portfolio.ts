@@ -25,6 +25,8 @@ const tradeSchema = z.object({
   reason: z.string(),
   /** Profit or loss against average cost. Sells only. */
   realized: z.number().nullable(),
+  /** S&P 500 fund price at the same moment, for a fair comparison. Older saved trades have none. */
+  benchmarkPrice: z.number().positive().nullish(),
   feedback: z.array(feedbackSchema),
 });
 
@@ -124,7 +126,7 @@ export function placeOrder(
     holdings,
     benchmarkStart: account.benchmarkStart ?? extra.benchmarkPrice,
     trades: [
-      { id: extra.id, at: extra.at, side, ticker, shares, price, reason: order.reason.trim(), realized, feedback: extra.feedback },
+      { id: extra.id, at: extra.at, side, ticker, shares, price, reason: order.reason.trim(), realized, benchmarkPrice: extra.benchmarkPrice, feedback: extra.feedback },
       ...account.trades,
     ],
   };
@@ -132,7 +134,10 @@ export function placeOrder(
 
 export type Valuation = {
   total: number;
+  /** What the holdings are worth now. */
   invested: number;
+  /** What was paid for them. */
+  paid: number;
   gain: number;
   gainPercent: number;
   /** Holdings with no live price. They are counted at what they cost. */
@@ -142,20 +147,16 @@ export type Valuation = {
 export function valueAccount(account: Account, prices: Prices): Valuation {
   const unpriced: string[] = [];
   let invested = 0;
+  let paid = 0;
   for (const [ticker, h] of Object.entries(account.holdings)) {
     const price = prices[ticker];
     if (price === undefined) unpriced.push(ticker);
     invested += h.shares * (price ?? h.avgCost);
+    paid += h.shares * h.avgCost;
   }
   const total = account.cash + invested;
   const gain = total - STARTING_CASH;
-  return { total, invested, gain, gainPercent: gain / STARTING_CASH, unpriced };
-}
-
-/** What the starting cash would have gained in the S&P 500 fund since the first trade. */
-export function benchmarkGain(account: Account, benchmarkPrice: number | undefined): number | null {
-  if (!account.benchmarkStart || !benchmarkPrice) return null;
-  return benchmarkPrice / account.benchmarkStart - 1;
+  return { total, invested, paid, gain, gainPercent: gain / STARTING_CASH, unpriced };
 }
 
 export const alertHit = (alert: PriceAlert, price: number) =>

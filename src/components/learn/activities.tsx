@@ -9,14 +9,14 @@ import { chip } from '../ui/chip';
 type Of<K extends LessonCard['kind']> = Extract<LessonCard, { kind: K }>;
 
 const Heading = ({ children }: { children: React.ReactNode }) => (
-  <h2 className="font-headline text-3xl leading-tight">{children}</h2>
+  <h2 className="font-headline text-4xl leading-tight">{children}</h2>
 );
 
 const Verdict = ({ right, children }: { right: boolean; children: React.ReactNode }) => (
   <p><span className={cn('font-semibold', right && 'text-signal')}>{right ? 'Right.' : 'Not quite.'}</span> {children}</p>
 );
 
-const optionStyle = 'w-full rounded-md border border-transparent bg-secondary px-4 py-3.5 text-left font-medium transition-colors hover:bg-border';
+const optionStyle = 'w-full rounded-md border border-transparent bg-secondary px-4 py-3.5 text-left font-medium transition-colors hover:bg-accent';
 
 export function ChoiceCard({ card, onRight }: { card: Of<'choice'>; onRight: () => void }) {
   const [picked, setPicked] = useState<number | null>(null);
@@ -136,7 +136,7 @@ export function SpreadCard() {
           const on = picked.includes(name);
           const hit = bad && name === picked[0];
           return (
-            <button key={name} type="button" aria-pressed={on} onClick={() => toggle(name)} className={cn('relative h-20 overflow-hidden rounded-md border bg-secondary p-3 text-left transition-colors', on ? 'border-foreground' : 'border-transparent hover:bg-border')}>
+            <button key={name} type="button" aria-pressed={on} onClick={() => toggle(name)} className={cn('relative h-20 overflow-hidden rounded-md border bg-secondary p-3 text-left transition-colors', on ? 'border-foreground' : 'border-transparent hover:bg-accent')}>
               <motion.span
                 aria-hidden
                 initial={false}
@@ -150,7 +150,7 @@ export function SpreadCard() {
           );
         })}
       </div>
-      <button type="button" onClick={() => setBad(true)} disabled={bad} className="rounded-full bg-primary px-5 py-2.5 font-medium text-primary-foreground disabled:opacity-60">
+      <button type="button" onClick={() => setBad(true)} disabled={bad} className="rounded-full gilt px-5 py-2.5 font-medium text-primary-foreground disabled:opacity-60">
         Bad news: the {picked[0].toLowerCase()} falls 60%
       </button>
       <div aria-live="polite" className="min-h-[3.75rem] text-sm">
@@ -229,7 +229,7 @@ export function SortCard({ card }: { card: Of<'sort'> }) {
           <button type="button" onClick={() => answer(false)} className={cn(optionStyle, 'text-center')}>I can’t</button>
         </div>
       ) : (
-        <button type="button" autoFocus onClick={() => { setAt(at + 1); setSaid(null); }} className="rounded-full bg-primary px-5 py-3 font-medium text-primary-foreground">
+        <button type="button" autoFocus onClick={() => { setAt(at + 1); setSaid(null); }} className="rounded-full gilt px-5 py-3 font-medium text-primary-foreground">
           {at + 1 < card.reasons.length ? 'Next reason' : 'See how you did'}
         </button>
       )}

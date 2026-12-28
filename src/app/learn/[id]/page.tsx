@@ -22,7 +22,7 @@ export default async function LessonPage({ params }: Props) {
     <>
       <div className="py-6">
         <Link href="/learn" className="inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"><ArrowLeft size={18} aria-hidden /> All decks</Link>
-        <h1 className="mt-2 font-headline text-3xl sm:text-4xl">{lesson.title}</h1>
+        <h1 className="mt-2 font-headline text-4xl sm:text-5xl">{lesson.title}</h1>
       </div>
       <LessonBench key={lesson.id} lesson={lesson} />
     </>

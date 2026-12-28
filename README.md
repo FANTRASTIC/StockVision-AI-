@@ -9,7 +9,8 @@ StockWise doesn't predict prices or tell you what to buy. It is for learning and
 ## What it does
 
 - **Practice:** one workspace with every company on the left, the chart in the middle and your trade on the right. Buy and sell 23 large US companies and an S&P 500 fund in any dollar amount. Every trade needs a reason.
-- **Your money first:** the practice portfolio and the line it drew over the past month, beside the same money in the S&P 500 fund.
+- **Your money first:** what is invested now, with its gain or loss, and the remaining balance beside it. A line compares your gain with the same dollars put into the S&P 500 fund on the same days.
+- **Honest prices:** one line says when prices last updated, whether the US market is open, when it next opens in the visitor's own time, and what went wrong if a refresh fails.
 - **Trades as cards:** each trade becomes a card. The front is the company's real price line with your price drawn across it. The back is your reason, and how it turned out.
 - **Feedback on each trade:** how much of your money is in one stock, how far it usually swings, and whether you are chasing a price that just jumped. This is arithmetic on real prices, so it works without AI. "What could I lose?" shows the stock's real worst day, month and fall over the past two years for the amount you typed.
 - **Learn beside real prices:** seven card decks. Next to each card is a bench where you try the same idea with live data, and turn it into a practice trade without leaving the lesson.
@@ -20,7 +21,7 @@ StockWise doesn't predict prices or tell you what to buy. It is for learning and
 - **Coach:** optional AI answers to beginner questions, and a second opinion on your reasoning.
 - **Tour:** a short first-visit tour that can be skipped, and started again from the top bar.
 
-It opens in a deep evergreen. The switch in the top bar changes to light, and is remembered.
+It opens in forest green, charcoal and gold. The switch in the top bar changes to light, and is remembered.
 
 ## How it works
 
@@ -28,6 +29,8 @@ It opens in a deep evergreen. The switch in the top bar changes to light, and is
 | --- | --- | --- |
 | Prices | `src/lib/market/yahoo.ts` | Checks the shape of every answer, skips gaps, and shows "not available" instead of $0.00. Answers are cached for 1 to 60 minutes, and each price shows its time. |
 | Shared quotes | `src/hooks/use-market.ts`, `src/app/api/quotes` | The market bar, the list and the portfolio read one set of quotes. The full answer is kept at the edge for a minute, so more visitors don't mean more requests to the price service. |
+| Market hours | `src/lib/market/hours.ts`, `status.ts` | NYSE hours, holidays and early closings from its published rules, tested against its 2027 to 2029 calendar. |
+| Your line | `src/lib/gain-line.ts` | Works out past gains again from the trades. |
 | Lesson benches | `src/components/learn/labs.tsx` | One per deck. Each card has a line that says what to try on the bench. |
 | Trading rules | `src/lib/portfolio.ts` | Pure functions: average cost, realized gain, refusing bad orders. |
 | Trade feedback | `src/lib/feedback.ts` | Rules of thumb with fixed limits at the top of the file. |
@@ -59,4 +62,4 @@ npm run dev                  # http://localhost:9002
 
 ## Built with
 
-Next.js (App Router), React, TypeScript, Tailwind CSS, Radix UI, Motion, Recharts, Zod, Genkit with Gemini, and Vitest. The typefaces are Newsreader and Figtree, both under the SIL Open Font License and served from the app itself. It began as a Firebase Studio prototype.
+Next.js (App Router), React, TypeScript, Tailwind CSS, Radix UI, Motion, Recharts, Zod, Genkit with Gemini, and Vitest. The typefaces are Cormorant Garamond and Plus Jakarta Sans, both under the SIL Open Font License and served from the app itself. It began as a Firebase Studio prototype.

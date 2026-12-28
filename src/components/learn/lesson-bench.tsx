@@ -20,7 +20,7 @@ export function LessonBench({ lesson }: { lesson: Lesson }) {
 
   return (
     <>
-      <div role="group" aria-label="Show" className="sticky top-0 z-30 -mx-4 mb-4 grid grid-cols-2 gap-1.5 bg-background px-4 py-2 lg:hidden">
+      <div role="group" aria-label="Show" className="sticky top-2 z-30 mb-4 grid grid-cols-2 gap-1 rounded-full border bg-card p-1 lg:hidden">
         {(Object.keys(SIDES) as Side[]).map((s) => (
           <button key={s} type="button" aria-pressed={s === side} onClick={() => setSide(s)} className={chip(s === side, 'py-2.5 text-base')}>{SIDES[s]}</button>
         ))}
@@ -33,7 +33,7 @@ export function LessonBench({ lesson }: { lesson: Lesson }) {
             <button type="button" onClick={() => { setSide('lab'); window.scrollTo({ top: 0 }); }} className="mt-3 rounded-full bg-secondary px-5 py-2.5 font-semibold">Try it now</button>
           </div>
         </div>
-        <div className={cn('min-w-0 rounded-lg bg-card p-5 sm:p-8 lg:block', side !== 'lab' && 'hidden')}>
+        <div className={cn('min-w-0 rounded-lg border bg-card p-5 sm:p-8 lg:block', side !== 'lab' && 'hidden')}>
           <Lab lesson={lesson} at={at} />
         </div>
       </div>

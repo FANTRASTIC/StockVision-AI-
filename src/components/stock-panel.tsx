@@ -42,7 +42,7 @@ export function StockPanel({ stock, quote, loading }: { stock: Stock; quote?: Qu
     <section aria-label={stock.name} className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
         <div className="min-w-0 flex-1 basis-60">
-          <h2 className="font-headline text-3xl sm:text-4xl">{stock.name}</h2>
+          <h2 className="font-headline text-4xl sm:text-5xl">{stock.name}</h2>
           <p className="mt-1 text-muted-foreground"><span className="font-semibold text-foreground">{stock.ticker}</span> {stock.about}</p>
         </div>
         <div className="flex shrink-0 gap-2">

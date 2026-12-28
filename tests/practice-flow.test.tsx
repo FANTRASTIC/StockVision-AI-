@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import ReplayPage from '@/app/replay/page';
@@ -9,7 +9,8 @@ import { AskCoach } from '@/components/ask-coach';
 import { LessonBench } from '@/components/learn/lesson-bench';
 import { MarketBar } from '@/components/market-bar';
 import { ThemeSwitch } from '@/components/theme-switch';
-import { ToneTrial } from '@/components/tone-trial';
+import { PriceStatus } from '@/components/price-status';
+import { refreshQuotes } from '@/hooks/use-market';
 import { THEME_SCRIPT } from '@/lib/theme';
 import { TourProvider, useTour } from '@/components/tour';
 import { Practice } from '@/components/practice';
@@ -260,17 +261,33 @@ it('the market bar and the page share one request for prices', async () => {
   expect(asked.filter((u) => u.startsWith('/api/quotes'))).toEqual(['/api/quotes']);
 });
 
-it('a tone can be tried and is remembered before the next paint', async () => {
+it('leads with what is invested, and shows the rest as the remaining balance', async () => {
+  show(<Practice />);
+  expect(await screen.findByText('Ready to invest')).toBeTruthy();
+  await buy('4000');
+  price = 220;
+  cleanup();
+  show(<PortfolioPage />);
+  const invested = await screen.findByRole('region', { name: 'Your money' });
+  await waitFor(() => expect(invested.textContent).toMatch(/^Invested now(\$4,400\.00)+\+\$400\.00 \(\+10\.00%\) on \$4,000\.00 you put in/));
+  const rest = screen.getByRole('region', { name: 'Remaining balance' });
+  expect(rest.textContent).toMatch(/^Remaining balance(\$6,000\.00)+/);
+  expect(within(rest).getByText('$10,400.00')).toBeTruthy();
+  expect(saved().trades[0].benchmarkPrice).toBe(200);
+});
+
+it('a failed refresh is admitted, keeps the older prices, and can be tried again', async () => {
   const user = userEvent.setup();
-  render(<ToneTrial />);
-  await user.click(screen.getByRole('button', { name: 'Midnight' }));
-  expect(document.documentElement.dataset.tone).toBe('midnight');
-  delete document.documentElement.dataset.tone;
-  new Function(THEME_SCRIPT)();
-  expect(document.documentElement.dataset.tone).toBe('midnight');
-  expect(document.documentElement.dataset.theme).toBeUndefined();
-  await user.click(screen.getByRole('button', { name: 'Evergreen' }));
-  expect(document.documentElement.dataset.tone).toBeUndefined();
+  price = null;
+  show(<PriceStatus />);
+  expect(await screen.findByText(/Prices aren’t loading/)).toBeTruthy();
+  price = 200;
+  await user.click(screen.getByRole('button', { name: 'Try now' }));
+  await waitFor(() => expect(screen.queryByText(/Prices aren’t loading/)).toBeNull());
+  price = null;
+  await act(() => refreshQuotes());
+  expect(await screen.findByText(/The last refresh didn’t work/)).toBeTruthy();
+  expect(screen.getByText(/You’re seeing prices from/)).toBeTruthy();
 });
 
 it('dark is the default, and a switch to light is remembered', async () => {

@@ -31,7 +31,7 @@ export default function AboutPage() {
       <dl className="max-w-4xl divide-y text-lg">
         {FACTS.map(([title, paragraphs]) => (
           <div key={title} className="grid gap-2 py-6 sm:grid-cols-[18rem_1fr] sm:gap-8">
-            <dt className="font-headline text-2xl">{title}</dt>
+            <dt className="font-headline text-3xl">{title}</dt>
             <dd className="space-y-3">{paragraphs.map((p) => <p key={p}>{p}</p>)}</dd>
           </div>
         ))}

@@ -2,36 +2,42 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Deep evergreen in place of black, stepped into lighter greens instead of shadows and boxes.
-   One soft lemon accent marks what to press. Green and coral only ever mean gain and loss. */
+/* Velvet and obsidian. Forest green carries the large areas, charcoal the cards on it, and
+   obsidian only the edges: the top bar, the foot and the menus. Gold marks what to press and
+   what to look at. Mint and coral only ever mean gain and loss. */
 @layer base {
   :root,
-  :root[data-theme='light'] .inverse {
+  :root[data-theme='light'] .inverse,
+  :root[data-theme='light'] .edge {
     color-scheme: dark;
-    --background: 161 42% 17.6%;
-    --foreground: 50 38% 93.7%;
-    --card: 161 39% 21.2%;
-    --card-foreground: 50 38% 93.7%;
-    --popover: 160 34% 26.3%;
-    --popover-foreground: 50 38% 93.7%;
-    --primary: 56 72% 73.3%;
-    --primary-foreground: 150 32% 12.2%;
-    --secondary: 160 34% 26.3%;
-    --secondary-foreground: 50 38% 93.7%;
-    --muted: 160 34% 26.3%;
-    --muted-foreground: 148 17% 77.5%;
-    --accent: 160 34% 26.3%;
-    --accent-foreground: 50 38% 93.7%;
-    --border: 159 32% 30.4%;
-    --input: 156 17% 58.2%;
-    --signal: 56 72% 73.3%;
-    --ring: 56 72% 73.3%;
-    --grid: 161 35% 24.3%;
-    --up: 144 69% 74.3%;
-    --down: 10 100% 82.0%;
+    --background: 156 42% 15.5%; /* #17382B */
+    --foreground: 43 23% 93.9%; /* #F3F1EC */
+    --card: 160 14% 8.6%; /* #131917 */
+    --card-foreground: 43 23% 93.9%; /* #F3F1EC */
+    --popover: 150 8% 4.7%; /* #0B0D0C */
+    --popover-foreground: 43 23% 93.9%; /* #F3F1EC */
+    --primary: 39 48% 56.1%; /* #C5A059 */
+    --primary-foreground: 150 8% 4.7%; /* #0B0D0C */
+    --secondary: 156 41% 23.1%; /* #235340 */
+    --secondary-foreground: 43 23% 93.9%; /* #F3F1EC */
+    --muted: 156 41% 23.1%; /* #235340 */
+    --muted-foreground: 144 7% 72.5%; /* #B4BEB8, sage-grey a shade lighter */
+    --accent: 158 38% 28.6%; /* #2d6550 */
+    --accent-foreground: 43 23% 93.9%; /* #F3F1EC */
+    --border: 155 31% 24.9%; /* #2c5343 */
+    --input: 151 10% 54.3%; /* #7f968b */
+    --signal: 41 65% 71.0%; /* #E5C785 */
+    --ring: 41 65% 71.0%; /* #E5C785 */
+    --grid: 153 15% 14.3%; /* #1f2a25 */
+    --up: 149 70% 69.8%; /* #7CE8B0 */
+    --down: 9 100% 80.0%; /* #FFA999 */
+    --gilt-from: 41 65% 71.0%; /* Polished champagne */
+    --gilt-to: 39 48% 56.1%; /* Antique brass */
+    --sheen: 156 41% 23.1%; /* Emerald sheen */
+    --edge: 150 8% 4.7%; /* Deep obsidian */
     --destructive: 8 58% 44%;
     --destructive-foreground: 0 0% 100%;
-    --scrim: 158 45% 6%;
+    --scrim: 150 8% 4.7%;
     --radius: 1rem;
   }
 
@@ -39,27 +45,34 @@
   :root[data-theme='light'],
   :root:not([data-theme='light']) .inverse {
     color-scheme: light;
-    --background: 60 26% 94.7%;
-    --foreground: 151 34% 12.0%;
-    --card: 76 24% 91.2%;
-    --card-foreground: 151 34% 12.0%;
-    --popover: 92 21% 87.6%;
-    --popover-foreground: 151 34% 12.0%;
-    --primary: 157 44% 20.2%;
-    --primary-foreground: 60 33% 95.3%;
-    --secondary: 92 21% 87.6%;
-    --secondary-foreground: 151 34% 12.0%;
-    --muted: 92 21% 87.6%;
-    --muted-foreground: 151 13% 33.5%;
-    --accent: 92 21% 87.6%;
-    --accent-foreground: 151 34% 12.0%;
-    --border: 99 15% 82.0%;
-    --input: 145 7% 51.6%;
-    --signal: 157 44% 20.2%;
-    --ring: 157 44% 20.2%;
-    --grid: 90 21% 86.7%;
-    --up: 151 75% 23.9%;
-    --down: 8 67% 41.4%;
+    --background: 43 23% 93.9%; /* #F3F1EC */
+    --foreground: 160 14% 8.6%; /* #131917 */
+    --card: 45 40% 98.0%; /* #FCFBF8 */
+    --card-foreground: 160 14% 8.6%; /* #131917 */
+    --popover: 45 40% 98.0%; /* #FCFBF8 */
+    --popover-foreground: 160 14% 8.6%; /* #131917 */
+    --primary: 156 42% 15.5%; /* #17382B */
+    --primary-foreground: 43 23% 93.9%; /* #F3F1EC */
+    --secondary: 90 14% 88.6%; /* #E2E6DE */
+    --secondary-foreground: 160 14% 8.6%; /* #131917 */
+    --muted: 90 14% 88.6%; /* #E2E6DE */
+    --muted-foreground: 150 7% 33.7%; /* #505c56 */
+    --accent: 102 12% 83.5%; /* #D3DAD0 */
+    --accent-foreground: 160 14% 8.6%; /* #131917 */
+    --border: 60 11% 82.7%; /* #D8D8CE */
+    --input: 145 5% 51.8%; /* #7e8a83 */
+    --signal: 40 61% 28.2%; /* #74561c */
+    --ring: 40 61% 28.2%; /* #74561c */
+    --grid: 53 19% 90.8%; /* #ecebe3 */
+    --up: 151 75% 23.9%; /* #0f6b3f */
+    --down: 7 68% 40.0%; /* #ab3221 */
+    --gilt-from: 156 41% 23.1%;
+    --gilt-to: 156 42% 15.5%;
+    --sheen: 90 14% 88.6%;
+  }
+
+  :root[data-theme='light'] .edge {
+    --edge: 156 42% 15.5%;
   }
 
   * {
@@ -83,11 +96,39 @@
 }
 
 @layer utilities {
-  /* A warm serif for headings only. At this size it needs no weight. */
+  /* Cormorant is small for its size and light, so it is set large and with some weight. */
   .font-headline {
-    font-weight: 400;
-    letter-spacing: -0.015em;
-    line-height: 1.1;
+    font-weight: 600;
+    font-variant-numeric: lining-nums;
+    letter-spacing: -0.01em;
+    line-height: 1.05;
+  }
+
+  /* Sage-grey as chosen, where it sits on charcoal or obsidian. On the greens it is a shade lighter, to stay readable. */
+  :root:not([data-theme='light']) .bg-card:not(.inverse),
+  :root:not([data-theme='light']) .edge {
+    --muted-foreground: 150 6.3% 62.7%;
+  }
+
+  .edge {
+    background-color: hsl(var(--edge));
+    color: hsl(var(--foreground));
+  }
+
+  /* Light falling on velvet from above, and the page darkening toward its foot. */
+  .velvet {
+    background-image:
+      linear-gradient(to bottom, hsl(var(--sheen) / 0.7) 0, hsl(var(--sheen) / 0) 30rem),
+      linear-gradient(to top, hsl(var(--edge) / 0.55) 0, hsl(var(--edge) / 0) 22rem);
+  }
+
+  :root[data-theme='light'] .velvet {
+    background-image: linear-gradient(to bottom, hsl(var(--sheen)) 0, hsl(var(--sheen) / 0) 30rem);
+  }
+
+  /* Gold in the dark theme and forest in the light one. For the main action, and for money at work. */
+  .gilt {
+    background-image: linear-gradient(135deg, hsl(var(--gilt-from)), hsl(var(--gilt-to)));
   }
 
   /* The fine grid behind every drawn price line. */
