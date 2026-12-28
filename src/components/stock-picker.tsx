@@ -9,7 +9,7 @@ import { Input } from './ui/input';
 import { useQuotes } from '@/hooks/use-market';
 import type { Quote } from '@/lib/market/types';
 import { getStock, GROUPS, searchStocks, STOCKS, type Stock } from '@/lib/stocks';
-import { cn, money, signedPercent } from '@/lib/utils';
+import { cn, money, signedPercent, tone } from '@/lib/utils';
 
 const ORDERS = { listed: 'Our order', up: 'Biggest rise', down: 'Biggest fall' } as const;
 type Order = keyof typeof ORDERS;
@@ -25,7 +25,7 @@ export function StockPicker({ selected, onSelect }: { selected: string; onSelect
   const [order, setOrder] = useState<Order>('listed');
 
   const groups = [
-    { id: 'all', label: `All ${STOCKS.length} companies`, tickers: STOCKS.map((s) => s.ticker) },
+    { id: 'all', label: `All ${STOCKS.length}`, tickers: STOCKS.map((s) => s.ticker) },
     { id: 'watching', label: `Watching (${account.watchlist.length})`, tickers: account.watchlist },
     ...GROUPS,
   ];
@@ -101,7 +101,7 @@ function Row({ stock, quote, loading, selected, onSelect }: {
           <Spark points={quote.month} className="h-10 w-full text-muted-foreground lg:h-7" />
           <span className="flex justify-between leading-tight tabular-nums lg:block lg:text-right">
             <span className="block">{money(quote.price)}</span>
-            <span className={cn('block font-semibold', quote.change >= 0 ? 'text-up' : 'text-down')}>{signedPercent(quote.changePercent, 1)}</span>
+            <span className={cn('block font-semibold', tone(signedPercent(quote.changePercent, 1)))}>{signedPercent(quote.changePercent, 1)}</span>
           </span>
         </>
       ) : loading ? (

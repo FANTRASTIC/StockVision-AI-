@@ -10,7 +10,7 @@ import { gainLine, rangeSince, type GainPoint } from '@/lib/gain-line';
 import { marketSession } from '@/lib/market/hours';
 import { STARTING_CASH, valueAccount } from '@/lib/portfolio';
 import { BENCHMARK } from '@/lib/stocks';
-import { cn, money, percent, signedMoney, signedPercent } from '@/lib/utils';
+import { cn, money, percent, signedMoney, signedPercent, tone } from '@/lib/utils';
 
 export function useValuation() {
   const { account, ready } = useAccount();
@@ -19,7 +19,6 @@ export function useValuation() {
   return { account, quotes, prices, loading: !ready || loading, value: valueAccount(account, prices) };
 }
 
-const tone = (n: number) => (n > 0 ? 'text-up' : n < 0 ? 'text-down' : undefined);
 const day = (t: number) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 
 const Big = ({ children }: { children: React.ReactNode }) => (
@@ -79,7 +78,7 @@ export function Dashboard() {
         {loading ? <Skeleton className="my-1.5 h-12 w-64 sm:h-16" /> : <Big><Counting value={holds ? value.invested : account.cash} format={money} /></Big>}
         <p className="mt-1.5 min-h-6 font-semibold tabular-nums">
           {!loading && (holds
-            ? <><span className={tone(gain)}>{signedMoney(gain)} ({signedPercent(value.paid ? gain / value.paid : 0)})</span> <span className="font-normal text-muted-foreground">on {money(value.paid)} you put in</span></>
+            ? <><span className={tone(signedMoney(gain))}>{signedMoney(gain)} ({signedPercent(value.paid ? gain / value.paid : 0)})</span> <span className="font-normal text-muted-foreground">on {money(value.paid)} you put in</span></>
             : <span className="font-normal text-muted-foreground">You’ve sold everything, so nothing is invested now.</span>)}
         </p>
         {!loading && value.unpriced.length > 0 && (
@@ -103,8 +102,8 @@ export function Dashboard() {
         </p>
         <dl className="mt-4 divide-y border-t">
           <Figure label="Total" loading={loading}>{money(value.total)}</Figure>
-          {lockedIn !== 0 && <Figure label="Locked in by selling" loading={loading}><span className={tone(lockedIn)}>{signedMoney(lockedIn)}</span></Figure>}
-          {lockedIn !== 0 && <Figure label="Result, both together" loading={loading}><span className={tone(value.gain)}>{signedMoney(value.gain)}</span></Figure>}
+          {lockedIn !== 0 && <Figure label="Locked in by selling" loading={loading}><span className={tone(signedMoney(lockedIn))}>{signedMoney(lockedIn)}</span></Figure>}
+          {lockedIn !== 0 && <Figure label="Result, both together" loading={loading}><span className={tone(signedMoney(value.gain))}>{signedMoney(value.gain)}</span></Figure>}
         </dl>
       </section>
     </div>
@@ -152,8 +151,8 @@ function GainChart({ line, loading }: { line: GainPoint[]; loading: boolean }) {
       </div>
       <ul className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-sm tabular-nums text-muted-foreground">
         <li>{at === null ? `Since ${began}` : day(shown.t)}</li>
-        <li className="flex items-center gap-2"><span aria-hidden className="w-5 shrink-0 border-t-[3px]" style={{ borderColor: color }} />You <span className={cn('whitespace-nowrap font-semibold', tone(shown.you))}>{signedMoney(shown.you)}</span></li>
-        <li className="flex items-center gap-2"><span aria-hidden className="w-5 shrink-0 border-t-2 border-dotted border-signal" />Same money in the <Term k="sp500">S&P 500 fund</Term> <span className={cn('whitespace-nowrap font-semibold', tone(shown.fund))}>{signedMoney(shown.fund)}</span></li>
+        <li className="flex items-center gap-2"><span aria-hidden className="w-5 shrink-0 border-t-[3px]" style={{ borderColor: color }} />You <span className={cn('whitespace-nowrap font-semibold', tone(signedMoney(shown.you)))}>{signedMoney(shown.you)}</span></li>
+        <li className="flex items-center gap-2"><span aria-hidden className="w-5 shrink-0 border-t-2 border-dotted border-signal" />Same money in the <Term k="sp500">S&P 500 fund</Term> <span className={cn('whitespace-nowrap font-semibold', tone(signedMoney(shown.fund)))}>{signedMoney(shown.fund)}</span></li>
       </ul>
     </>
   );

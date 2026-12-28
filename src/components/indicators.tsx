@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Draw, Skeleton } from './motion';
-import { axisPrice, TICK } from './price-chart';
+import { axisPrice, BELOW, TICK } from './price-chart';
 import { Term } from './term';
 import { Button } from './ui/button';
 import { chip } from './ui/chip';
@@ -153,7 +153,7 @@ function Plot({ title, says, rows, lines, domain, ticks, marks = [], format, axi
           <ResponsiveContainer width="100%" height="100%">
             <LineChart data={rows} margin={{ top: 8, right: 0, left: 0, bottom: 0 }}>
               <CartesianGrid vertical={false} stroke="hsl(var(--grid))" />
-              <XAxis dataKey="t" tickFormatter={day} minTickGap={56} tickLine={false} axisLine={false} tick={TICK} />
+              <XAxis dataKey="t" tickFormatter={day} minTickGap={56} {...BELOW} tickLine={false} axisLine={false} tick={TICK} />
               <YAxis orientation="right" domain={domain ?? ['auto', 'auto']} ticks={ticks} tickFormatter={axis} width={66} tickLine={false} axisLine={false} tick={TICK} />
               {marks.map((y) => <ReferenceLine key={y} y={y} stroke="hsl(var(--muted-foreground))" strokeDasharray="2 4" />)}
               <Tooltip

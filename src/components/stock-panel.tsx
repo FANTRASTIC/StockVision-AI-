@@ -13,7 +13,7 @@ import { chip } from './ui/chip';
 import { useHistory } from '@/hooks/use-market';
 import { RANGES, type ChartRange, type Quote } from '@/lib/market/types';
 import type { Stock } from '@/lib/stocks';
-import { cn, compact, marketTime, money, signedMoney, signedPercent } from '@/lib/utils';
+import { cn, compact, marketTime, money, signedMoney, signedPercent, tone } from '@/lib/utils';
 
 const RANGE_WORDS: Record<ChartRange, string> = {
   '1D': 'in the latest trading day',
@@ -68,7 +68,7 @@ export function LastPrice({ quote, loading }: { quote?: Quote; loading: boolean 
       <div>
         <p className="flex flex-wrap items-baseline gap-x-4">
           <span className="text-4xl font-medium tracking-tight tabular-nums sm:text-5xl">{money(quote.price)}</span>
-          <span className={cn('text-lg font-semibold tabular-nums', quote.change >= 0 ? 'text-up' : 'text-down')}>
+          <span className={cn('text-lg font-semibold tabular-nums', tone(signedMoney(quote.change)))}>
             {signedMoney(quote.change)} ({signedPercent(quote.changePercent)})
           </span>
         </p>

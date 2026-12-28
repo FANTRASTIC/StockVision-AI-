@@ -35,6 +35,8 @@ function LastPrice({ viewBox, price }: { viewBox?: { x?: number; y?: number; wid
   );
 }
 
+/** Keeps the dates clear of the lowest price beside them. */
+export const BELOW = { tickMargin: 14, height: 38 };
 export const TICK = { fill: 'hsl(var(--muted-foreground))', fontSize: 13 };
 
 export function PriceChart({ points, range, label, className = 'h-72 sm:h-96' }: { points: PricePoint[]; range: ChartRange; label: string; className?: string }) {
@@ -45,7 +47,7 @@ export function PriceChart({ points, range, label, className = 'h-72 sm:h-96' }:
     <div className={cn('w-full', className)} role="img" aria-label={label}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={points} margin={{ top: 14, right: 0, left: 0, bottom: 0 }}>
-          <XAxis dataKey="t" tickFormatter={axisDate(range)} padding={{ left: 20 }} minTickGap={56} tickLine={false} axisLine={false} tick={TICK} />
+          <XAxis dataKey="t" tickFormatter={axisDate(range)} padding={{ left: 20 }} minTickGap={56} {...BELOW} tickLine={false} axisLine={false} tick={TICK} />
           <YAxis orientation="right" domain={['auto', 'auto']} tickFormatter={axisPrice} width={AXIS_WIDTH} tickCount={5} tickLine={false} axisLine={false} tick={TICK} />
           <Tooltip
             isAnimationActive={false}

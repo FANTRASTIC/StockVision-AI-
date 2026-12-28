@@ -5,13 +5,13 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, XAxis, YAxis } fro
 import { FastForward, Pause, Play } from '@phosphor-icons/react';
 import { PageTitle } from '@/components/app-shell';
 import { Deal, Draw, Skeleton } from '@/components/motion';
-import { TICK } from '@/components/price-chart';
+import { BELOW, TICK } from '@/components/price-chart';
 import { Spark } from '@/components/spark';
 import { Button } from '@/components/ui/button';
 import { chip } from '@/components/ui/chip';
 import { changeMix, isOver, MARKETS, mixOf, nextWeek, outcomeOf, REPLAY_CASH, startReplay, type Mix, type Replay, type Weeks } from '@/lib/replay';
 import { getStock } from '@/lib/stocks';
-import { cn, money, percent, signedPercent } from '@/lib/utils';
+import { cn, money, percent, signedPercent, tone } from '@/lib/utils';
 
 const PLAYED = 'stockwise.replays';
 const STEPS = [0, 0.25, 0.5, 0.75, 1];
@@ -195,14 +195,20 @@ function Part({ label, value, onChange }: { label: string; value: number; onChan
 }
 
 function Lines({ rows, total, lines, label }: { rows: Record<string, number>[]; total: number; lines: [string, string][]; label: string }) {
+  // Even steps that include 0%, which is 100 here.
+  const values = rows.flatMap((r) => lines.map(([key]) => r[key]));
+  const [low, high] = [Math.min(80, ...values), Math.max(120, ...values)];
+  const step = [10, 20, 50, 100].find((s) => (high - low) / s <= 6) ?? 200;
+  const from = Math.floor((low - 100) / step);
+  const ticks = Array.from({ length: Math.ceil((high - 100) / step) - from + 1 }, (_, i) => 100 + (from + i) * step);
   return (
     <div className="mt-4 h-72 sm:h-96" role="img" aria-label={label}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={rows} margin={{ top: 8, right: 0, left: 8, bottom: 0 }}>
           <CartesianGrid vertical={false} stroke="hsl(var(--grid))" />
           {/* The empty space on the right is the future. */}
-          <XAxis dataKey="week" type="number" domain={[1, total]} ticks={[1, 13, 26, 39, total]} tickFormatter={(w) => `Week ${w}`} tickLine={false} axisLine={false} tick={TICK} />
-          <YAxis orientation="right" domain={[(min: number) => Math.min(80, Math.floor(min / 10) * 10), (max: number) => Math.max(120, Math.ceil(max / 10) * 10)]} tickFormatter={(v) => signedPercent(v / 100 - 1, 0)} width={52} tickLine={false} axisLine={false} tick={TICK} />
+          <XAxis dataKey="week" type="number" domain={[1, total]} ticks={[1, 13, 26, 39, total]} tickFormatter={(w) => `Week ${w}`} {...BELOW} tickLine={false} axisLine={false} tick={TICK} />
+          <YAxis orientation="right" domain={[ticks[0], ticks[ticks.length - 1]]} ticks={ticks} tickFormatter={(v) => signedPercent(v / 100 - 1, 0)} width={52} tickLine={false} axisLine={false} tick={TICK} />
           {lines.map(([key, color]) => <Line key={key} dataKey={key} type="linear" stroke={color} strokeWidth={2.5} dot={rows.length === 1} isAnimationActive={false} />)}
         </LineChart>
       </ResponsiveContainer>
@@ -237,7 +243,7 @@ function Ending({ market, weeks, game, onAgain }: { market: (typeof MARKETS)[num
             {[['You', you], ['The fund, bought once and kept', fund], [`${name}, the hidden company`, company]].map(([label, value]) => (
               <div key={label} className="flex items-baseline justify-between gap-4 py-3.5 first:pt-0">
                 <dt>{label}</dt>
-                <dd className={cn('text-2xl font-medium tracking-tight tabular-nums', Number(value) >= 0 ? 'text-up' : 'text-down')}>{signedPercent(Number(value), 0)}</dd>
+                <dd className={cn('text-2xl font-medium tracking-tight tabular-nums', tone(signedPercent(Number(value), 0)))}>{signedPercent(Number(value), 0)}</dd>
               </div>
             ))}
           </dl>

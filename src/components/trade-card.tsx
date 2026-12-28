@@ -5,7 +5,7 @@ import { Spark } from './spark';
 import type { Quote } from '@/lib/market/types';
 import type { Trade } from '@/lib/portfolio';
 import { getStock } from '@/lib/stocks';
-import { cn, money, shareCount, signedMoney, signedPercent } from '@/lib/utils';
+import { cn, money, shareCount, signedMoney, signedPercent, tone } from '@/lib/utils';
 
 const day = (at: number) => new Date(at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
@@ -51,13 +51,11 @@ export function TradeCard({ trade, quote, className }: { trade: Trade; quote?: Q
 function Outcome({ trade, price }: { trade: Trade; price?: number }) {
   const since = price === undefined ? null : price / trade.price - 1;
   // A gain on paper for a buy. For a sell, the result is what was locked in.
-  const [figure, good] = trade.realized !== null
-    ? [signedMoney(trade.realized), trade.realized >= 0]
-    : [since === null ? null : signedPercent(since, 1), (since ?? 0) >= 0];
+  const figure = trade.realized !== null ? signedMoney(trade.realized) : since === null ? null : signedPercent(since, 1);
   return (
     <span className="border-t pt-2">
       <span className="block text-sm text-muted-foreground">How it turned out</span>
-      {figure && <span className={cn('block text-2xl font-medium tracking-tight tabular-nums', good ? 'text-up' : 'text-down')}>{figure}</span>}
+      {figure && <span className={cn('block text-2xl font-medium tracking-tight tabular-nums', tone(figure))}>{figure}</span>}
       <span className="block text-sm tabular-nums">
         {since === null ? 'No price right now.' : trade.realized !== null ? `Locked in. The price moved ${signedPercent(since, 1)} since.` : `The price is ${money(price!)} now.`}
       </span>

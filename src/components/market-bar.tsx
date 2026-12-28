@@ -8,7 +8,7 @@ import { useQuotes } from '@/hooks/use-market';
 import { moversOf } from '@/lib/market/movers';
 import type { Quote } from '@/lib/market/types';
 import { BENCHMARK, getStock } from '@/lib/stocks';
-import { cn, money, signedPercent } from '@/lib/utils';
+import { cn, money, signedPercent, tone } from '@/lib/utils';
 
 /** The market at a glance on every page: the whole market first, then whatever moved most. */
 export function MarketBar() {
@@ -61,7 +61,7 @@ function Item({ quote }: { quote: Quote }) {
         <span className="block text-muted-foreground">{money(quote.price)}</span>
       </span>
       <Spark points={quote.month} className="h-8 w-14" />
-      <span className={cn('font-semibold', quote.change >= 0 ? 'text-up' : 'text-down')}>{signedPercent(quote.changePercent, 1)}</span>
+      <span className={cn('font-semibold', tone(signedPercent(quote.changePercent, 1)))}>{signedPercent(quote.changePercent, 1)}</span>
     </Link>
   );
 }

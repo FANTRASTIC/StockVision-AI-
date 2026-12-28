@@ -67,7 +67,7 @@ export function Practice() {
       <section aria-labelledby="cards" data-tour="cards" className="pt-16">
         <div className="flex items-baseline justify-between gap-4">
           <h2 id="cards" className="font-headline text-3xl">Your cards</h2>
-          {!isNew && <Link href="/portfolio" className="font-medium underline underline-offset-4">All {account.trades.length} in Portfolio</Link>}
+          {!isNew && <Link href="/portfolio" className="font-medium underline underline-offset-4">{account.trades.length === 1 ? 'See it in Portfolio' : `All ${account.trades.length} in Portfolio`}</Link>}
         </div>
         <ul className="no-scrollbar -mx-4 mt-4 flex gap-4 overflow-x-auto px-4 pb-2 lg:mx-0 lg:px-0">
           {account.trades.slice(0, 12).map((t) => <li key={t.id} className="shrink-0"><TradeCard trade={t} quote={quotes[t.ticker]} /></li>)}

@@ -13,7 +13,7 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, Di
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import type { Trade } from '@/lib/portfolio';
 import { getStock } from '@/lib/stocks';
-import { cn, money, percent, shareCount, signedMoney, signedPercent } from '@/lib/utils';
+import { cn, money, percent, shareCount, signedMoney, signedPercent, tone } from '@/lib/utils';
 
 export default function PortfolioPage() {
   const { account, quotes, value, loading } = useValuation();
@@ -54,7 +54,7 @@ export default function PortfolioPage() {
                       <div className="text-sm text-muted-foreground">{ticker}</div>
                     </TableCell>
                     <TableCell className="text-right tabular-nums">{money(worth)}</TableCell>
-                    <TableCell className={cn('text-right tabular-nums', gain !== null && (gain >= 0 ? 'text-up' : 'text-down'))}>
+                    <TableCell className={cn('text-right tabular-nums', gain !== null && tone(signedMoney(gain)))}>
                       {gain === null ? <span className="text-muted-foreground">No price</span> : <>{signedMoney(gain)}<div className="text-sm">{signedPercent(price! / h.avgCost - 1)}</div></>}
                     </TableCell>
                     <TableCell className="hidden text-right tabular-nums sm:table-cell">{shareCount(h.shares)}</TableCell>
